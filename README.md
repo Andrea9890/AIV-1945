@@ -1,19 +1,65 @@
 # 1945
 
-Vertical scrolling shoot'em up in C with [raylib](https://www.raylib.com), AIV Videogame Programming, 3rd year
+Vertical scrolling shoot 'em up.
 
-## Build
+AIV Videogame Programming, 3rd year
 
-Development and build on Windows (x64) only, with CMake. raylib 6.2 is already in the repository and is
-linked dynamically: headers in `include/`, import library `lib/raylibdll.lib` and `lib/raylib.dll`.
+## Features
 
-After every build, CMake copies `raylib.dll` and `assets\` next to `game1945.exe`.
+- 640x480 window at 60 FPS with an icon
+- Game state machine: Splash, Menu, Playing, Game Over and a draw debug screen
+- Debug screen (F1): shows every sprite of the atlas on a checkerboard and looping animation (player)
+- Sprite atlas loaded from `assets/1945_atlas.png`, with one rectangle per sprite
+- Frame animations over consecutive sprites, looping or one-shot
+- Vertically scrolling sea with randomly rotated islands. When an island leaves the bottom of the screen it reappears at the top and the position is chosen to avoid other islands
+- Player's plane: moves in 8 directions, stays inside the screen, has animated sprite and a shadow
 
-### CLion
+## Controls
 
-Open the project folder: CLion picks up `CMakeLists.txt` and builds into `cmake-build-*\` (ignored by git).
-In *Settings > Build, Execution, Deployment > Toolchains* use the **Visual Studio** toolchain
-(Visual Studio Build Tools + Windows SDK) as the default one, because `lib/raylibdll.lib` is an MSVC
-import library and does not work with the bundled MinGW. To compile with clang, set the C compiler of
-that toolchain to `C:\Program Files\LLVM\bin\clang.exe`.
-Then build and run with the CLion *Run* button.
+| Key | Action |
+|---|---|
+| `Enter`| Splash → Menu → Playing → Game Over → Menu |
+| Arrow keys or `WASD` | Move the plane (Playing only)|
+| `Space`| Read input, but does not shoot yet|
+| `F1`| Open and close the atlas test screen |
+| `Esc`| Quit|
+
+## Code
+
+Headers files are in `include/<area>/`, source files in `src/<area>/`.
+
+- `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
+- `include/config.h`: game constants (window, player, level)
+- `core/game`: the `Game` struct, state machine, input reading, test screen
+- `gfx/atlas`: loads the atlas, holds the sprite rectangles (`SpriteId`) and draws the sprites
+- `gfx/animation`: frame sequence with frame time, looping and reset
+- `world/level`: scrolling sea and islands
+- `world/player`: position, movement, sprite and shadow of the plane
+- `assets/`: project assets (GFX & SFX)
+
+## Changelog
+
+### 0.7 - Player movement and animation
+- Player's plane with 8-direction movement, clamped to the screen edges
+- Animated sprite and a shadow under the plane
+- Input is read into a struct (direction and fire)
+
+### 0.6 - Scrolling level
+- Scrolling sea with islands that reappear at the top, placed to avoid other islands
+
+### 0.5 - Animations
+- Frame animations with frame time, looping and reset
+- Test screen on F1 with testing animation
+
+### 0.4 - Atlas, sprite rectangles and test screen
+- Sprite atlas with a table of rectangles
+- Test screen on F1 with every sprite and an animation
+
+### 0.3 - Window
+- Window with an icon
+
+### 0.2 - Game state machine adn configuration
+- Splash, Menu, Playing, Game Over state machine and `config.h` for the constants
+
+### 0.1 - Project structure
+- Folder structure, raylib included in the repository, CMake build
