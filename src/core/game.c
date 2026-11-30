@@ -47,6 +47,7 @@ bool GameInit(Game* game)
     }
 
     LevelInit(&game->level);
+    PlayerInit(&game->player, &game->atlas);
 
     return true;
 }
@@ -71,6 +72,7 @@ void GameChangeState(Game* game, GameState next)
         case STATE_PLAYING:
             game->score = 0;
             LevelInit(&game->level);
+            PlayerInit(&game->player, &game->atlas);
             break;
 
         case STATE_GAME_OVER:
@@ -114,9 +116,38 @@ static void UpdateMenu(Game* game, float deltaTime)
     AdvanceOnEnter(game, STATE_PLAYING);
 }
 
+static PlayerInput ReadPlayerInput()
+{
+    PlayerInput input = {};
+
+    if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
+    {
+        input.dir.x -= 1.0f;
+    }
+    if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D))
+    {
+        input.dir.x += 1.0f;
+    }
+    if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))
+    {
+        input.dir.y -= 1.0f;
+    }
+    if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
+    {
+        input.dir.y += 1.0f;
+    }
+
+    input.fire = IsKeyDown(KEY_SPACE);
+
+    return input;
+}
+
 static void UpdatePlaying(Game* game, float deltaTime)
 {
+    PlayerInput input = ReadPlayerInput();
+
     LevelUpdate(&game->level, deltaTime);
+    PlayerUpdate(&game->player, &input, deltaTime);
     AdvanceOnEnter(game, STATE_GAME_OVER);
 }
 
@@ -198,6 +229,7 @@ static void DrawMenu(const Game* game)
 static void DrawPlaying(const Game* game)
 {
     LevelDraw(&game->level, &game->atlas);
+    PlayerDraw(&game->player, &game->atlas);
     DrawText("TEST ATLAS - F1 to open", 8, 8, TEST_FONT_SIZE, RAYWHITE);
     DrawStateName(STATE_PLAYING);
 }

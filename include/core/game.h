@@ -3,6 +3,7 @@
 #include "gfx/animation.h"
 #include "gfx/atlas.h"
 #include "world/level.h"
+#include "world/player.h"
 
 typedef enum GameState
 {
@@ -21,6 +22,7 @@ typedef struct Game
     Atlas atlas;
     Animation animation;
     Level level;
+    Player player;
     int menuIndex;
     int score;
     int highScore;

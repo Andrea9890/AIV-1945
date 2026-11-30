@@ -1,0 +1,45 @@
+#include "world/player.h"
+#include "config.h"
+#include "raylib/raymath.h"
+
+static float ClampAxis(float value, float halfSize, float limit)
+{
+    return Clamp(value, halfSize, limit - halfSize);
+}
+
+void PlayerInit(Player* player, const Atlas* atlas)
+{
+    Rectangle frame = atlas->frames[SPRITE_PLAYER_0];
+
+    *player = (Player)
+    {
+        .pos = { PLAYER_START_X, PLAYER_START_Y },
+        .size = { frame.width, frame.height },
+        .sprite = AnimationInit(SPRITE_PLAYER_0, PLAYER_FRAME_COUNT, PLAYER_FRAME_TIME, true),
+        .lives = PLAYER_START_LIVES,
+        .energy = PLAYER_MAX_ENERGY,
+    };
+}
+
+void PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime)
+{
+    Vector2 dir = Vector2Normalize(input->dir);
+
+    player->velocity = Vector2Scale(dir, PLAYER_SPEED);
+    player->pos = Vector2Add(player->pos, Vector2Scale(player->velocity, deltaTime));
+
+    player->pos.x = ClampAxis(player->pos.x, player->size.x * 0.5f, SCREEN_WIDTH);
+    player->pos.y = ClampAxis(player->pos.y, player->size.y * 0.5f, SCREEN_HEIGHT);
+
+    AnimationUpdate(&player->sprite, deltaTime);
+}
+
+void PlayerDraw(const Player* player, const Atlas* atlas)
+{
+    SpriteId frame = AnimationCurrentFrame(&player->sprite);
+
+    Vector2 shadowPos = Vector2Add(player->pos, (Vector2){ PLAYER_SHADOW_OFFSET_X, PLAYER_SHADOW_OFFSET_Y });
+    AtlasDraw(atlas, frame, shadowPos, (Color){ 0, 0, 0, PLAYER_SHADOW_ALPHA });
+
+    AtlasDraw(atlas, frame, player->pos, WHITE);
+}
