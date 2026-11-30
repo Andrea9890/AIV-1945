@@ -29,9 +29,34 @@ typedef struct Game
     bool quit;
 } Game;
 
+/**
+ * @brief Initializes the game and loads its resources
+ * @return false if initialization fails
+ */
 bool GameInit(Game* game);
+
+/**
+ * @brief Releases the game resources
+ */
 void GameDeinit(Game* game);
+
+/**
+ * @brief Updates the current game state
+ * @param deltaTime Seconds since last frame
+ */
 void GameUpdate(Game* game, float deltaTime);
+
+/**
+ * @brief Draws the current game state
+ */
 void GameDraw(const Game* game);
+
+/**
+ * @brief Switches to another game state
+ */
 void GameChangeState(Game* game, GameState next);
+
+/**
+ * @brief Checks if the game should be quit
+ */
 bool GameShouldQuit(const Game* game);

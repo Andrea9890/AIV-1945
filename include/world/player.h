@@ -24,6 +24,19 @@ typedef struct Player
     float invulnerableTimer;
 } Player;
 
+/**
+ * @brief Sets the player to its starting state
+ */
 void PlayerInit(Player* player, const Atlas* atlas);
+
+/**
+ * @brief Moves the player within the screen and animates it
+ * @param input Movement direction
+ * @param deltaTime Seconds since last frame
+ */
 void PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime);
+
+/**
+ * @brief Draws the player
+ */
 void PlayerDraw(const Player* player, const Atlas* atlas);

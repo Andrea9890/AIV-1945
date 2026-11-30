@@ -53,7 +53,30 @@ typedef struct Atlas
     Rectangle frames[SPRITE_COUNT];
 } Atlas;
 
+/**
+ * @brief Loads the atlas texture and sprite rectangles
+ * @return false if the texture cannot be loaded
+ */
 bool AtlasLoad(Atlas* atlas);
+
+/**
+ * @brief Unloads the atlas texture
+ */
 void AtlasUnload(Atlas* atlas);
+
+/**
+ * @brief Draws a sprite centered on a position
+ * @param id Sprite to draw
+ * @param center Position of the sprite center
+ * @param tint Color tint
+ */
 void AtlasDraw(const Atlas* atlas, SpriteId id, Vector2 center, Color tint);
+
+/**
+ * @brief Draws a rotated sprite centered on a position
+ * @param id Sprite to draw
+ * @param center Position of the sprite center
+ * @param rotation Rotation angle in radians
+ * @param tint Color tint
+ */
 void AtlasDrawRotated(const Atlas* atlas, SpriteId id, Vector2 center, float rotation, Color tint);
