@@ -35,9 +35,14 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `gfx/animation`: frame sequence with frame time, looping and reset
 - `world/level`: scrolling sea and islands
 - `world/player`: position, movement, sprite and shadow of the plane
+- `aiv/aiv_array`: dynamic array with push, remove, clear and sort functions
+- `aiv/aiv_map`: hash map with a fixed number of buckets
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.8 - Collections
+- `AivArray` and `AivMap`, ported and modified from the aiv-collections
 
 ### 0.7 - Player movement and animation
 - Player's plane with 8-direction movement, clamped to the screen edges
