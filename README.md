@@ -15,6 +15,7 @@ AIV Videogame Programming, 3rd year
 - Player's plane: moves in 8 directions, stays inside the screen, has animated sprite and a shadow
 - Entity pool: fixed number of slots allocated once
 - Logging pool checks in console in playing state
+- Player shooting: bullets taken from an entity pool with a cooldown. The bullets are released when reach the top screen edge (logged spawn and despawn)
 
 ## Controls
 
@@ -22,7 +23,7 @@ AIV Videogame Programming, 3rd year
 |---|---|
 | `Enter`| Splash → Menu → Playing → Game Over → Menu |
 | Arrow keys or `WASD` | Move the plane (Playing only)|
-| `Space`| Read input, but does not shoot yet|
+| `Space`| Shoot, hold to keep firing (Playing only)|
 | `F1`| Open and close the atlas test screen |
 | `Esc`| Quit|
 
@@ -31,18 +32,23 @@ AIV Videogame Programming, 3rd year
 Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
-- `include/config.h`: game constants (window, player, level)
-- `core/game`: the `Game` struct, state machine, input reading, test screen, pool checks
+- `include/config.h`: game constants (window, player, bullets, level)
+- `core/game`: the `Game` struct, state machine, input reading, bullet pool, test screen, pool checks
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`
 - `gfx/atlas`: loads the atlas, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/animation`: frame sequence with frame time, looping and reset
 - `world/level`: scrolling sea and islands
-- `world/player`: position, movement, sprite and shadow of the plane
+- `world/player`: position, movement, sprite and shadow of the plane, fire cooldown
+- `world/bullet`: bullet data, fire, movement, release off screen and drawing
 - `aiv/aiv_array`: dynamic array with push, remove, clear and sort functions
 - `aiv/aiv_map`: hash map with a fixed number of buckets
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.10 - Player shooting
+- `Bullet` fire, update and draw, using an `EntityPool`
+- Player shoot, shoot cooldown and bullet release when reach top screen edge
 
 ### 0.9 - Entity pool
 - `EntityPool` with create, get, release and destroy using on `AivArray`

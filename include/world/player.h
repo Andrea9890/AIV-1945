@@ -30,11 +30,17 @@ typedef struct Player
 void PlayerInit(Player* player, const Atlas* atlas);
 
 /**
- * @brief Moves the player within the screen and animates it
- * @param input Movement direction
+ * @brief Moves the player within the screen, animates it and handles the fire cooldown
+ * @param input Movement direction and fire button
  * @param deltaTime Seconds since last frame
+ * @return true if the player fires this frame
  */
-void PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime);
+bool PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime);
+
+/**
+ * @brief Returns the position where the player's bullets start
+ */
+Vector2 PlayerMuzzle(const Player* player);
 
 /**
  * @brief Draws the player

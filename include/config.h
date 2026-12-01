@@ -16,6 +16,14 @@ constexpr unsigned char PLAYER_SHADOW_ALPHA = 90;
 constexpr int PLAYER_FRAME_COUNT            = 3;
 constexpr int PLAYER_START_LIVES            = 3;
 constexpr int PLAYER_MAX_ENERGY             = 100;
+constexpr float PLAYER_FIRE_COOLDOWN        = 0.2f;
+constexpr float PLAYER_BULLET_SPEED         = 500.0f;
+
+// Bullets
+constexpr int PLAYER_BULLETS_CAPACITY       = 32;
+constexpr float BULLET_HITBOX_WIDTH         = 8.0f;
+constexpr float BULLET_HITBOX_HEIGHT        = 16.0f;
+constexpr float BULLET_OFFSCREEN_MARGIN     = 16.0f;
 
 // Level
 constexpr float LEVEL_SCROLL_SPEED          = 60.0f;

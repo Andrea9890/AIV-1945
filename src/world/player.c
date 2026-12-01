@@ -21,7 +21,7 @@ void PlayerInit(Player* player, const Atlas* atlas)
     };
 }
 
-void PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime)
+bool PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime)
 {
     Vector2 dir = Vector2Normalize(input->dir);
 
@@ -32,6 +32,19 @@ void PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime)
     player->pos.y = ClampAxis(player->pos.y, player->size.y * 0.5f, SCREEN_HEIGHT);
 
     AnimationUpdate(&player->sprite, deltaTime);
+
+    player->fireCooldown = Clamp(player->fireCooldown - deltaTime, 0.0f, PLAYER_FIRE_COOLDOWN);
+    if (input->fire && player->fireCooldown <= 0.0f)
+    {
+        player->fireCooldown = PLAYER_FIRE_COOLDOWN;
+        return true;
+    }
+    return false;
+}
+
+Vector2 PlayerMuzzle(const Player* player)
+{
+    return (Vector2){ player->pos.x, player->pos.y - player->size.y * 0.5f };
 }
 
 void PlayerDraw(const Player* player, const Atlas* atlas)

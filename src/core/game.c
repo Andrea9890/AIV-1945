@@ -2,6 +2,7 @@
 #include "config.h"
 #include "core/entity_pool.h"
 #include "raylib/raylib.h"
+#include "world/bullet.h"
 
 static const char* const STATE_NAMES[] = {
     [STATE_SPLASH]      = "SPLASH",
@@ -49,6 +50,13 @@ bool GameInit(Game* game)
         return false;
     }
 
+    game->playerBullets = EntityPoolCreate(PLAYER_BULLETS_CAPACITY, sizeof(Bullet));
+    if (game->playerBullets == nullptr)
+    {
+        AtlasUnload(&game->atlas);
+        return false;
+    }
+
     LevelInit(&game->level);
     PlayerInit(&game->player, &game->atlas);
 
@@ -59,6 +67,7 @@ void GameDeinit(Game* game)
 {
     if (game == nullptr) return;
 
+    EntityPoolDestroy(game->playerBullets);
     AtlasUnload(&game->atlas);
 
     *game = (Game){};
@@ -165,6 +174,7 @@ void GameChangeState(Game* game, GameState next)
         case STATE_PLAYING:
             PoolTest();
             game->score = 0;
+            BulletsClear(game->playerBullets);
             LevelInit(&game->level);
             PlayerInit(&game->player, &game->atlas);
             break;
@@ -241,7 +251,12 @@ static void UpdatePlaying(Game* game, float deltaTime)
     PlayerInput input = ReadPlayerInput();
 
     LevelUpdate(&game->level, deltaTime);
-    PlayerUpdate(&game->player, &input, deltaTime);
+    if (PlayerUpdate(&game->player, &input, deltaTime))
+    {
+        Vector2 vel = { 0.0f, -PLAYER_BULLET_SPEED };
+        BulletFire(game->playerBullets, PlayerMuzzle(&game->player), vel, BULLET_NORMAL);
+    }
+    BulletsUpdate(game->playerBullets, deltaTime);
     AdvanceOnEnter(game, STATE_GAME_OVER);
 }
 
@@ -323,6 +338,7 @@ static void DrawMenu(const Game* game)
 static void DrawPlaying(const Game* game)
 {
     LevelDraw(&game->level, &game->atlas);
+    BulletsDraw(game->playerBullets, &game->atlas);
     PlayerDraw(&game->player, &game->atlas);
     DrawText("TEST ATLAS - F1 to open", 8, 8, TEST_FONT_SIZE, RAYWHITE);
     DrawStateName(STATE_PLAYING);

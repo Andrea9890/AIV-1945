@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/entity_pool.h"
 #include "gfx/animation.h"
 #include "gfx/atlas.h"
 #include "world/level.h"
@@ -23,6 +24,7 @@ typedef struct Game
     Animation animation;
     Level level;
     Player player;
+    EntityPool* playerBullets;
     int menuIndex;
     int score;
     int highScore;
