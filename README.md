@@ -13,6 +13,8 @@ AIV Videogame Programming, 3rd year
 - Frame animations over consecutive sprites, looping or one-shot
 - Vertically scrolling sea with randomly rotated islands. When an island leaves the bottom of the screen it reappears at the top and the position is chosen to avoid other islands
 - Player's plane: moves in 8 directions, stays inside the screen, has animated sprite and a shadow
+- Entity pool: fixed number of slots allocated once
+- Logging pool checks in console in playing state
 
 ## Controls
 
@@ -30,7 +32,8 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
 - `include/config.h`: game constants (window, player, level)
-- `core/game`: the `Game` struct, state machine, input reading, test screen
+- `core/game`: the `Game` struct, state machine, input reading, test screen, pool checks
+- `core/entity_pool`: slots of the same size with an active flag using on `AivArray`
 - `gfx/atlas`: loads the atlas, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/animation`: frame sequence with frame time, looping and reset
 - `world/level`: scrolling sea and islands
@@ -40,6 +43,10 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.9 - Entity pool
+- `EntityPool` with create, get, release and destroy using on `AivArray`
+- Added pool logging in Playing state to debug
 
 ### 0.8 - Collections
 - `AivArray` and `AivMap`, ported and modified from the aiv-collections
