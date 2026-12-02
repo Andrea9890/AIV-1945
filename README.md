@@ -7,14 +7,12 @@ AIV Videogame Programming, 3rd year
 ## Features
 
 - 640x480 window at 60 FPS with an icon
-- Game state machine: Splash, Menu, Playing, Game Over and a draw debug screen
-- Debug screen (F1): shows every sprite of the atlas on a checkerboard and looping animation (player)
+- Game state machine: Splash, Menu, Playing, Game Over
 - Sprite atlas loaded from `assets/1945_atlas.png`, with one rectangle per sprite
 - Frame animations over consecutive sprites, looping or one-shot
 - Vertically scrolling sea with randomly rotated islands. When an island leaves the bottom of the screen it reappears at the top and the position is chosen to avoid other islands
 - Player's plane: moves in 8 directions, stays inside the screen, has animated sprite and a shadow
 - Entity pool: fixed number of slots allocated once
-- Logging pool checks in console in playing state
 - Player shooting: bullets taken from an entity pool with a cooldown. The bullets are released when reach the top screen edge (logged spawn and despawn)
 
 ## Controls
@@ -24,7 +22,6 @@ AIV Videogame Programming, 3rd year
 | `Enter`| Splash → Menu → Playing → Game Over → Menu |
 | Arrow keys or `WASD` | Move the plane (Playing only)|
 | `Space`| Shoot, hold to keep firing (Playing only)|
-| `F1`| Open and close the atlas test screen |
 | `Esc`| Quit|
 
 ## Code
@@ -33,7 +30,7 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
 - `include/config.h`: game constants (window, player, bullets, level)
-- `core/game`: the `Game` struct, state machine, input reading, bullet pool, test screen, pool checks
+- `core/game`: the `Game` struct, state machine, input reading, bullet pool
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`
 - `gfx/atlas`: loads the atlas, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/animation`: frame sequence with frame time, looping and reset
@@ -45,6 +42,9 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.11 - Testing clean up
+- Removed the F1 atlas test screen and the pool test in Playing state
 
 ### 0.10 - Player shooting
 - `Bullet` fire, update and draw, using an `EntityPool`

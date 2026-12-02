@@ -1,7 +1,6 @@
 #pragma once
 
 #include "core/entity_pool.h"
-#include "gfx/animation.h"
 #include "gfx/atlas.h"
 #include "world/level.h"
 #include "world/player.h"
@@ -12,16 +11,13 @@ typedef enum GameState
     STATE_MENU,
     STATE_PLAYING,
     STATE_GAME_OVER,
-    STATE_TEST,
     STATE_COUNT
 } GameState;
 
 typedef struct Game
 {
     GameState state;
-    GameState stateBeforeTest;
     Atlas atlas;
-    Animation animation;
     Level level;
     Player player;
     EntityPool* playerBullets;
