@@ -3,6 +3,7 @@
 #include "core/entity_pool.h"
 #include "raylib/raylib.h"
 #include "world/bullet.h"
+#include "world/enemy.h"
 
 static const char* const STATE_NAMES[] = {
     [STATE_SPLASH]      = "SPLASH",
@@ -46,6 +47,14 @@ bool GameInit(Game* game)
         return false;
     }
 
+    game->enemies = EntityPoolCreate(ENEMIES_CAPACITY, sizeof(Enemy));
+    if (game->enemies == nullptr)
+    {
+        EntityPoolDestroy(game->playerBullets);
+        AtlasUnload(&game->atlas);
+        return false;
+    }
+
     LevelInit(&game->level);
     PlayerInit(&game->player, &game->atlas);
 
@@ -56,6 +65,7 @@ void GameDeinit(Game* game)
 {
     if (game == nullptr) return;
 
+    EntityPoolDestroy(game->enemies);
     EntityPoolDestroy(game->playerBullets);
     AtlasUnload(&game->atlas);
 
@@ -73,6 +83,8 @@ void GameChangeState(Game* game, GameState next)
         case STATE_PLAYING:
             game->score = 0;
             BulletsClear(game->playerBullets);
+            EnemiesClear(game->enemies);
+            game->enemySpawnTimer = 0.0f;
             LevelInit(&game->level);
             PlayerInit(&game->player, &game->atlas);
             break;
@@ -143,6 +155,16 @@ static PlayerInput ReadPlayerInput()
     return input;
 }
 
+static void SpawnTestEnemies(Game* game, float deltaTime)
+{
+    game->enemySpawnTimer += deltaTime;
+    if (game->enemySpawnTimer < ENEMY_SPAWN_INTERVAL) return;
+
+    game->enemySpawnTimer -= ENEMY_SPAWN_INTERVAL;
+    float x = (float)GetRandomValue((int)ENEMY_SPAWN_MARGIN, SCREEN_WIDTH - (int)ENEMY_SPAWN_MARGIN);
+    EnemySpawn(game->enemies, ENEMY_GREEN, ENEMY_STRAIGHT, (Vector2){ x, -ENEMY_SPAWN_MARGIN });
+}
+
 static void UpdatePlaying(Game* game, float deltaTime)
 {
     PlayerInput input = ReadPlayerInput();
@@ -154,6 +176,8 @@ static void UpdatePlaying(Game* game, float deltaTime)
         BulletFire(game->playerBullets, PlayerMuzzle(&game->player), vel, BULLET_NORMAL);
     }
     BulletsUpdate(game->playerBullets, deltaTime);
+    SpawnTestEnemies(game, deltaTime);
+    EnemiesUpdate(game->enemies, deltaTime);
     AdvanceOnEnter(game, STATE_GAME_OVER);
 }
 
@@ -210,6 +234,7 @@ static void DrawMenu(const Game* game)
 static void DrawPlaying(const Game* game)
 {
     LevelDraw(&game->level, &game->atlas);
+    EnemiesDraw(game->enemies, &game->atlas);
     BulletsDraw(game->playerBullets, &game->atlas);
     PlayerDraw(&game->player, &game->atlas);
     DrawStateName(STATE_PLAYING);

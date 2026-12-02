@@ -25,6 +25,18 @@ constexpr float BULLET_HITBOX_WIDTH         = 8.0f;
 constexpr float BULLET_HITBOX_HEIGHT        = 16.0f;
 constexpr float BULLET_OFFSCREEN_MARGIN     = 16.0f;
 
+// Enemies
+constexpr int ENEMIES_CAPACITY              = 16;
+constexpr float ENEMY_FRAME_TIME            = 0.1f;
+constexpr int ENEMY_FRAME_COUNT             = 3;
+constexpr float ENEMY_STRAIGHT_SPEED        = 120.0f;
+constexpr float ENEMY_OFFSCREEN_MARGIN      = 48.0f;
+constexpr float ENEMY_SPAWN_INTERVAL        = 1.5f;
+constexpr float ENEMY_SPAWN_MARGIN          = 32.0f;
+constexpr float ENEMY_SHADOW_OFFSET_X       = 10.0f;
+constexpr float ENEMY_SHADOW_OFFSET_Y       = 14.0f;
+constexpr unsigned char ENEMY_SHADOW_ALPHA  = 90;
+
 // Level
 constexpr float LEVEL_SCROLL_SPEED          = 60.0f;
 constexpr int LEVEL_MAX_ISLANDS             = 8;
