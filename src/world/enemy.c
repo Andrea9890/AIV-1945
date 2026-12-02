@@ -29,6 +29,43 @@ static bool IsOffScreen(const Enemy* enemy)
         || enemy->pos.y > SCREEN_HEIGHT + ENEMY_OFFSCREEN_MARGIN;
 }
 
+static void UpdateStraight(Enemy* enemy, float deltaTime)
+{
+    enemy->pos = Vector2Add(enemy->pos, Vector2Scale(enemy->vel, deltaTime));
+}
+
+static void UpdateDiagonal(Enemy* enemy)
+{
+    enemy->pos = Vector2Add(enemy->origin, Vector2Scale(enemy->vel, enemy->timer));
+}
+
+static void UpdateZigzag(Enemy* enemy)
+{
+    enemy->pos.y = enemy->origin.y + enemy->vel.y * enemy->timer;
+    enemy->pos.x = enemy->origin.x + ENEMY_ZIGZAG_AMPLITUDE * sinf(2.0f * PI * ENEMY_ZIGZAG_FREQUENCY * enemy->timer);
+}
+
+static void UpdateStopAndGo(Enemy* enemy)
+{
+    // Seconds to reach the stop height
+    float stopStart = fmaxf((ENEMY_STOP_Y - enemy->origin.y) / enemy->vel.y, 0.0f);
+    float stopEnd = stopStart + ENEMY_STOP_TIME;
+
+    // Going down
+    if (enemy->timer < stopStart)
+    {
+        enemy->pos.y = enemy->origin.y + enemy->vel.y * enemy->timer;
+    }
+    else if (enemy->timer < stopEnd) // Standing still
+    {
+        enemy->pos.y = fmaxf(enemy->origin.y, ENEMY_STOP_Y);
+    }
+    else // Going down again
+    {
+        enemy->pos.y = fmaxf(enemy->origin.y, ENEMY_STOP_Y) + enemy->vel.y * (enemy->timer - stopEnd);
+    }
+}
+
 bool EnemySpawn(EntityPool* pool, EnemyType type, EnemyBehavior behavior, Vector2 pos)
 {
     Enemy* enemy = EntityPoolGet(pool);
@@ -39,6 +76,7 @@ bool EnemySpawn(EntityPool* pool, EnemyType type, EnemyBehavior behavior, Vector
     }
 
     enemy->pos = pos;
+    enemy->origin = pos;
     enemy->type = type;
     enemy->behavior = behavior;
     enemy->hp = ENEMY_STATS[type].hp;
@@ -48,6 +86,19 @@ bool EnemySpawn(EntityPool* pool, EnemyType type, EnemyBehavior behavior, Vector
     {
         case ENEMY_STRAIGHT:
             enemy->vel = (Vector2){ 0.0f, ENEMY_STRAIGHT_SPEED };
+            break;
+        case ENEMY_DIAGONAL:
+            // Spawned left = right dir and spawned right = left dir
+            enemy->vel = (Vector2){ pos.x < SCREEN_WIDTH * 0.5f ? ENEMY_DIAGONAL_SPEED_X : -ENEMY_DIAGONAL_SPEED_X, ENEMY_DIAGONAL_SPEED_Y };
+            break;
+        case ENEMY_ZIGZAG:
+            enemy->vel = (Vector2){ 0.0f, ENEMY_ZIGZAG_SPEED };
+            break;
+        case ENEMY_STOP_AND_GO:
+            enemy->vel = (Vector2){ 0.0f, ENEMY_STOP_SPEED };
+            break;
+        default:
+            TraceLog(LOG_ERROR, "ENEMY: unknown behavior %d", enemy->behavior);
             break;
     }
 
@@ -68,7 +119,19 @@ void EnemiesUpdate(EntityPool* pool, float deltaTime)
         switch (enemy->behavior)
         {
             case ENEMY_STRAIGHT:
-                enemy->pos = Vector2Add(enemy->pos, Vector2Scale(enemy->vel, deltaTime));
+                UpdateStraight(enemy, deltaTime);
+                break;
+            case ENEMY_DIAGONAL:
+                UpdateDiagonal(enemy);
+                break;
+            case ENEMY_ZIGZAG:
+                UpdateZigzag(enemy);
+                break;
+            case ENEMY_STOP_AND_GO:
+                UpdateStopAndGo(enemy);
+                break;
+            default:
+                TraceLog(LOG_ERROR, "ENEMY: unknown behavior %d", enemy->behavior);
                 break;
         }
 
@@ -104,8 +167,18 @@ void EnemiesDraw(const EntityPool* pool, const Atlas* atlas)
         SpriteId frame = AnimationCurrentFrame(&enemy->sprite);
 
         Vector2 shadowPos = Vector2Add(enemy->pos, (Vector2){ ENEMY_SHADOW_OFFSET_X, ENEMY_SHADOW_OFFSET_Y });
-        AtlasDraw(atlas, frame, shadowPos, (Color){ 0, 0, 0, ENEMY_SHADOW_ALPHA });
+        Color shadowColor = { 0, 0, 0, ENEMY_SHADOW_ALPHA };
 
-        AtlasDraw(atlas, frame, enemy->pos, WHITE);
+        if (enemy->behavior == ENEMY_DIAGONAL)
+        {
+            float rotation = -atan2f(enemy->vel.x, enemy->vel.y) * RAD2DEG;
+            AtlasDrawRotated(atlas, frame, shadowPos, rotation, shadowColor);
+            AtlasDrawRotated(atlas, frame, enemy->pos, rotation, WHITE);
+        }
+        else
+        {
+            AtlasDraw(atlas, frame, shadowPos, shadowColor);
+            AtlasDraw(atlas, frame, enemy->pos, WHITE);
+        }
     }
 }

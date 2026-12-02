@@ -76,7 +76,7 @@ void AtlasDraw(const Atlas* atlas, SpriteId id, Vector2 center, Color tint);
  * @brief Draws a rotated sprite centered on a position
  * @param id Sprite to draw
  * @param center Position of the sprite center
- * @param rotation Rotation angle in radians
+ * @param rotation Rotation angle in degrees
  * @param tint Color tint
  */
 void AtlasDrawRotated(const Atlas* atlas, SpriteId id, Vector2 center, float rotation, Color tint);

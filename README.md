@@ -14,7 +14,7 @@ AIV Videogame Programming, 3rd year
 - Player's plane: moves in 8 directions, stays inside the screen, has animated sprite and a shadow
 - Entity pool: fixed number of slots allocated once
 - Player shooting: bullets taken from an entity pool with a cooldown. The bullets are released when reach the top screen edge (logged spawn and despawn)
-- Enemies: three types with hp, hitbox and animated sprite (implemented only moving straight down). Spawned every 1.5 seconds at a random position and released when leave the screen
+- Enemies: three types with hp, hitbox and animated sprite. Four behaviors: straight, diagonal, zigzag and stop and go. Spawned every 1.5 seconds with a random behavior and released when leave the screen
 
 ## Controls
 
@@ -44,6 +44,9 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.13 - Enemy behaviors
+- Diagonal, zigzag and stop and go behaviors
 
 ### 0.12 - Enemy
 - `Enemy` spawn, update and draw using an `EntityPool`

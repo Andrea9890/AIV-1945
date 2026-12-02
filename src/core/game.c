@@ -161,8 +161,13 @@ static void SpawnTestEnemies(Game* game, float deltaTime)
     if (game->enemySpawnTimer < ENEMY_SPAWN_INTERVAL) return;
 
     game->enemySpawnTimer -= ENEMY_SPAWN_INTERVAL;
-    float x = (float)GetRandomValue((int)ENEMY_SPAWN_MARGIN, SCREEN_WIDTH - (int)ENEMY_SPAWN_MARGIN);
-    EnemySpawn(game->enemies, ENEMY_GREEN, ENEMY_STRAIGHT, (Vector2){ x, -ENEMY_SPAWN_MARGIN });
+    EnemyBehavior behavior = (EnemyBehavior)GetRandomValue(0, ENEMY_BEHAVIOR_COUNT - 1);
+    Vector2 pos = { (float)GetRandomValue((int)ENEMY_SPAWN_MARGIN, SCREEN_WIDTH - (int)ENEMY_SPAWN_MARGIN), -ENEMY_SPAWN_MARGIN };
+    if (behavior == ENEMY_DIAGONAL)
+    {
+        pos = (Vector2){ GetRandomValue(0, 1) ? -ENEMY_SPAWN_MARGIN : SCREEN_WIDTH + ENEMY_SPAWN_MARGIN, (float)GetRandomValue(0, SCREEN_HEIGHT / 3) };
+    }
+    EnemySpawn(game->enemies, ENEMY_GREEN, behavior, pos);
 }
 
 static void UpdatePlaying(Game* game, float deltaTime)

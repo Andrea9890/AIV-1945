@@ -16,6 +16,10 @@ typedef enum EnemyType
 typedef enum EnemyBehavior
 {
     ENEMY_STRAIGHT,
+    ENEMY_DIAGONAL,
+    ENEMY_ZIGZAG,
+    ENEMY_STOP_AND_GO,
+    ENEMY_BEHAVIOR_COUNT
 } EnemyBehavior;
 
 typedef struct EnemyStats
@@ -28,6 +32,7 @@ typedef struct EnemyStats
 typedef struct Enemy
 {
     Vector2 pos;
+    Vector2 origin;
     Vector2 vel;
     EnemyType type;
     EnemyBehavior behavior;
