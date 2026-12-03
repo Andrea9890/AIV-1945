@@ -1,13 +1,20 @@
 #include "world/enemy.h"
 #include "config.h"
 #include "raylib/raymath.h"
+#include "world/bullet.h"
 
 static const EnemyStats ENEMY_STATS[] =
 {
-    [ENEMY_GREEN]   = { SPRITE_ENEMY_GREEN_0, 1, { 28.0f, 28.0f } },
-    [ENEMY_WHITE]   = { SPRITE_ENEMY_WHITE_0, 2, { 28.0f, 28.0f } },
-    [ENEMY_BIG]     = { SPRITE_ENEMY_BIG_0, 6, { 60.0f, 60.0f } },
+    [ENEMY_GREEN]   = { SPRITE_ENEMY_GREEN_0, 1, { 28.0f, 28.0f }, ENEMY_FIRE_STRAIGHT },
+    [ENEMY_WHITE]   = { SPRITE_ENEMY_WHITE_0, 2, { 28.0f, 28.0f }, ENEMY_FIRE_AIMED },
+    [ENEMY_BIG]     = { SPRITE_ENEMY_BIG_0, 6, { 60.0f, 60.0f }, ENEMY_FIRE_AIMED },
 };
+
+static float RandomFireDelay()
+{
+    float randomDelay = (float)GetRandomValue(0, 1000) / 1000.0f;
+    return ENEMY_FIRE_DELAY_MIN + randomDelay * (ENEMY_FIRE_DELAY_MAX - ENEMY_FIRE_DELAY_MIN);
+}
 
 static void UpdateHitbox(Enemy* enemy)
 {
@@ -27,6 +34,33 @@ static bool IsOffScreen(const Enemy* enemy)
     return enemy->pos.x < -ENEMY_OFFSCREEN_MARGIN
         || enemy->pos.x > SCREEN_WIDTH + ENEMY_OFFSCREEN_MARGIN
         || enemy->pos.y > SCREEN_HEIGHT + ENEMY_OFFSCREEN_MARGIN;
+}
+
+static bool IsOnScreen(const Enemy* enemy)
+{
+    return enemy->pos.x >= 0.0f && enemy->pos.x <= SCREEN_WIDTH
+        && enemy->pos.y >= 0.0f && enemy->pos.y <= SCREEN_HEIGHT;
+}
+
+static void UpdateFire(Enemy* enemy, EntityPool* bullets, Vector2 target, float deltaTime)
+{
+    if (!IsOnScreen(enemy)) return;
+
+    enemy->fireTimer -= deltaTime;
+    if (enemy->fireTimer > 0.0f) return;
+
+    enemy->fireTimer = RandomFireDelay();
+
+    Vector2 dir = { 0.0f, 1.0f };
+    if (ENEMY_STATS[enemy->type].fire == ENEMY_FIRE_AIMED)
+    {
+        dir = EnemyAimDirection(enemy->pos, target);
+    }
+    else if (enemy->behavior == ENEMY_DIAGONAL)
+    {
+        dir = Vector2Normalize(enemy->vel);
+    }
+    BulletFire(bullets, enemy->pos, Vector2Scale(dir, ENEMY_BULLET_SPEED), BULLET_ENEMY);
 }
 
 static void UpdateStraight(Enemy* enemy, float deltaTime)
@@ -80,6 +114,7 @@ bool EnemySpawn(EntityPool* pool, EnemyType type, EnemyBehavior behavior, Vector
     enemy->type = type;
     enemy->behavior = behavior;
     enemy->hp = ENEMY_STATS[type].hp;
+    enemy->fireTimer = RandomFireDelay();
     enemy->sprite = AnimationInit(ENEMY_STATS[type].firstSprite, ENEMY_FRAME_COUNT, ENEMY_FRAME_TIME, true);
 
     switch (behavior)
@@ -107,7 +142,17 @@ bool EnemySpawn(EntityPool* pool, EnemyType type, EnemyBehavior behavior, Vector
     return true;
 }
 
-void EnemiesUpdate(EntityPool* pool, float deltaTime)
+Vector2 EnemyAimDirection(Vector2 from, Vector2 target)
+{
+    Vector2 diff = Vector2Subtract(target, from);
+    if (Vector2LengthSqr(diff) < 0.0001f)
+    {
+        return (Vector2){ 0.0f, 1.0f };
+    }
+    return Vector2Normalize(diff);
+}
+
+void EnemiesUpdate(EntityPool* pool, EntityPool* bullets, Vector2 target, float deltaTime)
 {
     for (int i = 0; i < EntityPoolCapacity(pool); i++)
     {
@@ -135,6 +180,7 @@ void EnemiesUpdate(EntityPool* pool, float deltaTime)
                 break;
         }
 
+        UpdateFire(enemy, bullets, target, deltaTime);
         AnimationUpdate(&enemy->sprite, deltaTime);
         UpdateHitbox(enemy);
 

@@ -21,6 +21,7 @@ constexpr float PLAYER_BULLET_SPEED         = 500.0f;
 
 // Bullets
 constexpr int PLAYER_BULLETS_CAPACITY       = 32;
+constexpr int ENEMY_BULLETS_CAPACITY        = 32;
 constexpr float BULLET_HITBOX_WIDTH         = 8.0f;
 constexpr float BULLET_HITBOX_HEIGHT        = 16.0f;
 constexpr float BULLET_OFFSCREEN_MARGIN     = 16.0f;
@@ -38,6 +39,9 @@ constexpr float ENEMY_ZIGZAG_FREQUENCY      = 0.5f;
 constexpr float ENEMY_STOP_SPEED            = 120.0f;
 constexpr float ENEMY_STOP_Y                = 140.0f;
 constexpr float ENEMY_STOP_TIME             = 2.0f;
+constexpr float ENEMY_BULLET_SPEED          = 220.0f;
+constexpr float ENEMY_FIRE_DELAY_MIN        = 1.0f;
+constexpr float ENEMY_FIRE_DELAY_MAX        = 3.0f;
 constexpr float ENEMY_OFFSCREEN_MARGIN      = 48.0f;
 constexpr float ENEMY_SPAWN_INTERVAL        = 1.5f;
 constexpr float ENEMY_SPAWN_MARGIN          = 32.0f;

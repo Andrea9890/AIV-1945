@@ -8,6 +8,7 @@ typedef enum BulletType
 {
     BULLET_NORMAL,
     BULLET_SPECIAL,
+    BULLET_ENEMY,
 } BulletType;
 
 typedef struct Bullet

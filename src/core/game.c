@@ -47,9 +47,18 @@ bool GameInit(Game* game)
         return false;
     }
 
+    game->enemyBullets = EntityPoolCreate(ENEMY_BULLETS_CAPACITY, sizeof(Bullet));
+    if (game->enemyBullets == nullptr)
+    {
+        EntityPoolDestroy(game->playerBullets);
+        AtlasUnload(&game->atlas);
+        return false;
+    }
+
     game->enemies = EntityPoolCreate(ENEMIES_CAPACITY, sizeof(Enemy));
     if (game->enemies == nullptr)
     {
+        EntityPoolDestroy(game->enemyBullets);
         EntityPoolDestroy(game->playerBullets);
         AtlasUnload(&game->atlas);
         return false;
@@ -66,6 +75,7 @@ void GameDeinit(Game* game)
     if (game == nullptr) return;
 
     EntityPoolDestroy(game->enemies);
+    EntityPoolDestroy(game->enemyBullets);
     EntityPoolDestroy(game->playerBullets);
     AtlasUnload(&game->atlas);
 
@@ -83,6 +93,7 @@ void GameChangeState(Game* game, GameState next)
         case STATE_PLAYING:
             game->score = 0;
             BulletsClear(game->playerBullets);
+            BulletsClear(game->enemyBullets);
             EnemiesClear(game->enemies);
             game->enemySpawnTimer = 0.0f;
             LevelInit(&game->level);
@@ -182,7 +193,8 @@ static void UpdatePlaying(Game* game, float deltaTime)
     }
     BulletsUpdate(game->playerBullets, deltaTime);
     SpawnTestEnemies(game, deltaTime);
-    EnemiesUpdate(game->enemies, deltaTime);
+    EnemiesUpdate(game->enemies, game->enemyBullets, game->player.pos, deltaTime);
+    BulletsUpdate(game->enemyBullets, deltaTime);
     AdvanceOnEnter(game, STATE_GAME_OVER);
 }
 
@@ -241,6 +253,7 @@ static void DrawPlaying(const Game* game)
     LevelDraw(&game->level, &game->atlas);
     EnemiesDraw(game->enemies, &game->atlas);
     BulletsDraw(game->playerBullets, &game->atlas);
+    BulletsDraw(game->enemyBullets, &game->atlas);
     PlayerDraw(&game->player, &game->atlas);
     DrawStateName(STATE_PLAYING);
 }

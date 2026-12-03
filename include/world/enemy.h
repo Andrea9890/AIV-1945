@@ -22,11 +22,18 @@ typedef enum EnemyBehavior
     ENEMY_BEHAVIOR_COUNT
 } EnemyBehavior;
 
+typedef enum EnemyFire
+{
+    ENEMY_FIRE_STRAIGHT,
+    ENEMY_FIRE_AIMED,
+} EnemyFire;
+
 typedef struct EnemyStats
 {
     SpriteId firstSprite;
     int hp;
     Vector2 hitboxSize;
+    EnemyFire fire;
 } EnemyStats;
 
 typedef struct Enemy
@@ -38,6 +45,7 @@ typedef struct Enemy
     EnemyBehavior behavior;
     int hp;
     float timer;
+    float fireTimer;
     Animation sprite;
     Rectangle hitbox;
 } Enemy;
@@ -52,10 +60,18 @@ typedef struct Enemy
 bool EnemySpawn(EntityPool* pool, EnemyType type, EnemyBehavior behavior, Vector2 pos);
 
 /**
- * @brief Moves the enemies and releases the ones outside the screen
+ * @brief Moves the enemies, fires their bullets and releases the enemies outside the screen
+ * @param bullets Pool where the enemy bullets are fired
+ * @param target Position the aimed shots point at
  * @param deltaTime Seconds since last frame
  */
-void EnemiesUpdate(EntityPool* pool, float deltaTime);
+void EnemiesUpdate(EntityPool* pool, EntityPool* bullets, Vector2 target, float deltaTime);
+
+/**
+ * @brief Returns the normalized vector that points from one position to another
+ * @return Normalized vector that points from one position to another
+ */
+Vector2 EnemyAimDirection(Vector2 from, Vector2 target);
 
 /**
  * @brief Releases all the enemies in the pool

@@ -21,6 +21,7 @@ typedef struct Game
     Level level;
     Player player;
     EntityPool* playerBullets;
+    EntityPool* enemyBullets;
     EntityPool* enemies;
     float enemySpawnTimer;
     int menuIndex;

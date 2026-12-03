@@ -6,6 +6,7 @@ static const SpriteId BULLET_SPRITES[] =
 {
     [BULLET_NORMAL]     = SPRITE_PLAYER_BULLET,
     [BULLET_SPECIAL]    = SPRITE_PLAYER_BULLET,
+    [BULLET_ENEMY]      = SPRITE_ENEMY_BULLET,
 };
 
 static void UpdateHitbox(Bullet* bullet)
