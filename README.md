@@ -14,8 +14,9 @@ AIV Videogame Programming, 3rd year
 - Player's plane: moves in 8 directions, stays inside the screen, has animated sprite and a shadow
 - Entity pool: fixed number of slots allocated once
 - Player shooting: bullets taken from an entity pool with a cooldown. The bullets are released when reach the top screen edge (logged spawn and despawn)
-- Enemies: three types with hp, hitbox and animated sprite. Four behaviors: straight, diagonal, zigzag and stop and go. Spawned every 1.5 seconds with a random behavior and released when leave the screen
+- Enemies: three types with hp, hitbox and animated sprite. Four behaviors: straight, diagonal, zigzag and stop and go. Released when leave the screen
 - Enemy shooting: each enemy fires after a random delay, straight down or aimed at the player depending on type
+- Waves: enemies spawn from a table of 10 waves. The spawner reports when the last wave is done
 
 ## Controls
 
@@ -32,7 +33,7 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
 - `include/config.h`: game constants (window, player, bullets, enemies, level)
-- `core/game`: the `Game` struct, state machine, input reading, player bullet, enemy bullet and enemy pools, enemy spawn
+- `core/game`: the `Game` struct, state machine, input reading, player bullet, enemy bullet and enemy pools
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`
 - `gfx/atlas`: loads the atlas, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/animation`: frame sequence with frame time, looping and reset
@@ -40,11 +41,16 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `world/player`: position, movement, sprite and shadow of the plane, fire cooldown
 - `world/bullet`: bullet data, fire, movement, release off screen and drawing
 - `world/enemy`: enemy data, types, behaviors, spawn, movement, shooting, release off screen and drawing
+- `systems/spawner`: wave table, timer and enemy spawn, `finished` flag after the last wave
 - `aiv/aiv_array`: dynamic array with push, remove, clear and sort functions
 - `aiv/aiv_map`: hash map with a fixed number of buckets
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.15 - Spawner
+- "Table" of 10 waves read by `SpawnerUpdate` as replace for the random spawn every 1.5 seconds
+- `finished` set to true after the last wave
 
 ### 0.14 - Enemy shooting
 - Enemy bullet pool and a random fire timer

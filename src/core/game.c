@@ -95,7 +95,7 @@ void GameChangeState(Game* game, GameState next)
             BulletsClear(game->playerBullets);
             BulletsClear(game->enemyBullets);
             EnemiesClear(game->enemies);
-            game->enemySpawnTimer = 0.0f;
+            SpawnerInit(&game->spawner, SPAWNER_WAVES, SPAWNER_WAVE_COUNT);
             LevelInit(&game->level);
             PlayerInit(&game->player, &game->atlas);
             break;
@@ -166,21 +166,6 @@ static PlayerInput ReadPlayerInput()
     return input;
 }
 
-static void SpawnTestEnemies(Game* game, float deltaTime)
-{
-    game->enemySpawnTimer += deltaTime;
-    if (game->enemySpawnTimer < ENEMY_SPAWN_INTERVAL) return;
-
-    game->enemySpawnTimer -= ENEMY_SPAWN_INTERVAL;
-    EnemyBehavior behavior = (EnemyBehavior)GetRandomValue(0, ENEMY_BEHAVIOR_COUNT - 1);
-    Vector2 pos = { (float)GetRandomValue((int)ENEMY_SPAWN_MARGIN, SCREEN_WIDTH - (int)ENEMY_SPAWN_MARGIN), -ENEMY_SPAWN_MARGIN };
-    if (behavior == ENEMY_DIAGONAL)
-    {
-        pos = (Vector2){ GetRandomValue(0, 1) ? -ENEMY_SPAWN_MARGIN : SCREEN_WIDTH + ENEMY_SPAWN_MARGIN, (float)GetRandomValue(0, SCREEN_HEIGHT / 3) };
-    }
-    EnemySpawn(game->enemies, ENEMY_GREEN, behavior, pos);
-}
-
 static void UpdatePlaying(Game* game, float deltaTime)
 {
     PlayerInput input = ReadPlayerInput();
@@ -192,7 +177,7 @@ static void UpdatePlaying(Game* game, float deltaTime)
         BulletFire(game->playerBullets, PlayerMuzzle(&game->player), vel, BULLET_NORMAL);
     }
     BulletsUpdate(game->playerBullets, deltaTime);
-    SpawnTestEnemies(game, deltaTime);
+    SpawnerUpdate(&game->spawner, deltaTime, game->enemies);
     EnemiesUpdate(game->enemies, game->enemyBullets, game->player.pos, deltaTime);
     BulletsUpdate(game->enemyBullets, deltaTime);
     AdvanceOnEnter(game, STATE_GAME_OVER);

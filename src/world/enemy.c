@@ -215,9 +215,15 @@ void EnemiesDraw(const EntityPool* pool, const Atlas* atlas)
         Vector2 shadowPos = Vector2Add(enemy->pos, (Vector2){ ENEMY_SHADOW_OFFSET_X, ENEMY_SHADOW_OFFSET_Y });
         Color shadowColor = { 0, 0, 0, ENEMY_SHADOW_ALPHA };
 
+        float rotation = enemy->type == ENEMY_BIG ? 180.0f : 0.0f;
+
         if (enemy->behavior == ENEMY_DIAGONAL)
         {
-            float rotation = -atan2f(enemy->vel.x, enemy->vel.y) * RAD2DEG;
+            rotation -= atan2f(enemy->vel.x, enemy->vel.y) * RAD2DEG;
+        }
+
+        if (rotation != 0.0f)
+        {
             AtlasDrawRotated(atlas, frame, shadowPos, rotation, shadowColor);
             AtlasDrawRotated(atlas, frame, enemy->pos, rotation, WHITE);
         }

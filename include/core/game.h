@@ -2,6 +2,7 @@
 
 #include "core/entity_pool.h"
 #include "gfx/atlas.h"
+#include "systems/spawner.h"
 #include "world/level.h"
 #include "world/player.h"
 
@@ -23,7 +24,7 @@ typedef struct Game
     EntityPool* playerBullets;
     EntityPool* enemyBullets;
     EntityPool* enemies;
-    float enemySpawnTimer;
+    Spawner spawner;
     int menuIndex;
     int score;
     int highScore;

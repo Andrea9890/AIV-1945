@@ -43,11 +43,13 @@ constexpr float ENEMY_BULLET_SPEED          = 220.0f;
 constexpr float ENEMY_FIRE_DELAY_MIN        = 1.0f;
 constexpr float ENEMY_FIRE_DELAY_MAX        = 3.0f;
 constexpr float ENEMY_OFFSCREEN_MARGIN      = 48.0f;
-constexpr float ENEMY_SPAWN_INTERVAL        = 1.5f;
 constexpr float ENEMY_SPAWN_MARGIN          = 32.0f;
 constexpr float ENEMY_SHADOW_OFFSET_X       = 10.0f;
 constexpr float ENEMY_SHADOW_OFFSET_Y       = 14.0f;
 constexpr unsigned char ENEMY_SHADOW_ALPHA  = 90;
+
+// Spawner
+constexpr float SPAWNER_SIDE_Y              = 60.0f;
 
 // Level
 constexpr float LEVEL_SCROLL_SPEED          = 60.0f;
