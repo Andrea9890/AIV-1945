@@ -42,6 +42,15 @@ bool PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime)
     return false;
 }
 
+void PlayerHit(Player* player, int amount)
+{
+    player->energy -= amount;
+    if (player->energy < 0)
+    {
+        player->energy = 0;
+    }
+}
+
 Vector2 PlayerMuzzle(const Player* player)
 {
     return (Vector2){ player->pos.x, player->pos.y - player->size.y * 0.5f };

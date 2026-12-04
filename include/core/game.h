@@ -28,6 +28,7 @@ typedef struct Game
     int menuIndex;
     int score;
     int highScore;
+    bool showHitboxes;
     bool quit;
 } Game;
 

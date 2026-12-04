@@ -3,6 +3,7 @@
 #include "core/entity_pool.h"
 #include "raylib/raylib.h"
 #include "world/bullet.h"
+#include "systems/collision.h"
 #include "world/enemy.h"
 
 static const char* const STATE_NAMES[] = {
@@ -180,6 +181,13 @@ static void UpdatePlaying(Game* game, float deltaTime)
     SpawnerUpdate(&game->spawner, deltaTime, game->enemies);
     EnemiesUpdate(game->enemies, game->enemyBullets, game->player.pos, deltaTime);
     BulletsUpdate(game->enemyBullets, deltaTime);
+    game->score += CollisionUpdate(&game->player, game->playerBullets, game->enemyBullets, game->enemies);
+
+    if (IsKeyPressed(KEY_F1))
+    {
+        game->showHitboxes = !game->showHitboxes;
+    }
+
     AdvanceOnEnter(game, STATE_GAME_OVER);
 }
 
@@ -240,6 +248,10 @@ static void DrawPlaying(const Game* game)
     BulletsDraw(game->playerBullets, &game->atlas);
     BulletsDraw(game->enemyBullets, &game->atlas);
     PlayerDraw(&game->player, &game->atlas);
+    if (game->showHitboxes)
+    {
+        CollisionDrawHitboxes(&game->player, game->playerBullets, game->enemyBullets, game->enemies);
+    }
     DrawStateName(STATE_PLAYING);
 }
 

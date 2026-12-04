@@ -48,6 +48,14 @@ constexpr float ENEMY_SHADOW_OFFSET_X       = 10.0f;
 constexpr float ENEMY_SHADOW_OFFSET_Y       = 14.0f;
 constexpr unsigned char ENEMY_SHADOW_ALPHA  = 90;
 
+// Collision
+constexpr float HITBOX_SHRINK               = 0.7f;
+constexpr int ENEMY_BULLET_DAMAGE           = 10;
+constexpr int ENEMY_CONTACT_DAMAGE          = 30;
+constexpr int SCORE_ENEMY_GREEN             = 100;
+constexpr int SCORE_ENEMY_WHITE             = 200;
+constexpr int SCORE_ENEMY_BIG               = 500;
+
 // Spawner
 constexpr float SPAWNER_SIDE_Y              = 60.0f;
 

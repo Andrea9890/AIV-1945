@@ -38,6 +38,12 @@ void PlayerInit(Player* player, const Atlas* atlas);
 bool PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime);
 
 /**
+ * @brief Removes energy from the player
+ * @param amount Energy points lost
+ */
+void PlayerHit(Player* player, int amount);
+
+/**
  * @brief Returns the position where the player's bullets start
  */
 Vector2 PlayerMuzzle(const Player* player);

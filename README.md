@@ -17,6 +17,7 @@ AIV Videogame Programming, 3rd year
 - Enemies: three types with hp, hitbox and animated sprite. Four behaviors: straight, diagonal, zigzag and stop and go. Released when leave the screen
 - Enemy shooting: each enemy fires after a random delay, straight down or aimed at the player depending on type
 - Waves: enemies spawn from a table of 10 waves. The spawner reports when the last wave is done
+- Collisions: player bullets damage enemies and give score by type, enemy and player bullets cancel each other, enemies and enemy bullets take energy from the player
 
 ## Controls
 
@@ -25,6 +26,7 @@ AIV Videogame Programming, 3rd year
 | `Enter`| Splash → Menu → Playing → Game Over → Menu |
 | Arrow keys or `WASD` | Move the plane (Playing only)|
 | `Space`| Shoot, hold to keep firing (Playing only)|
+| `F1`| Show or hide the hitboxes (Playing only)|
 | `Esc`| Quit|
 
 ## Code
@@ -32,21 +34,27 @@ AIV Videogame Programming, 3rd year
 Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
-- `include/config.h`: game constants (window, player, bullets, enemies, level)
+- `include/config.h`: game constants (window, player, bullets, enemies, collision, level)
 - `core/game`: the `Game` struct, state machine, input reading, player bullet, enemy bullet and enemy pools
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`
 - `gfx/atlas`: loads the atlas, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/animation`: frame sequence with frame time, looping and reset
 - `world/level`: scrolling sea and islands
-- `world/player`: position, movement, sprite and shadow of the plane, fire cooldown
+- `world/player`: position, movement, sprite and shadow of the plane, fire cooldown, energy lost
 - `world/bullet`: bullet data, fire, movement, release off screen and drawing
 - `world/enemy`: enemy data, types, behaviors, spawn, movement, shooting, release off screen and drawing
+- `systems/collision`: hitbox from a sprite, rectangle check, `CollisionUpdate`: player bullet and enemy, enemy bullet and player bullet, enemy and player, enemy bullet and player
 - `systems/spawner`: wave table, timer and enemy spawn, `finished` flag after the last wave
 - `aiv/aiv_array`: dynamic array with push, remove, clear and sort functions
 - `aiv/aiv_map`: hash map with a fixed number of buckets
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.16 - Collision
+- `CollisionUpdate`: player bullet and enemy, enemy bullet and player bullet, enemy and player, enemy bullet and player
+- Score by enemy type, `PlayerHit` removes energy
+- Hitboxes shown on `F1`
 
 ### 0.15 - Spawner
 - "Table" of 10 waves read by `SpawnerUpdate` as replace for the random spawn every 1.5 seconds
