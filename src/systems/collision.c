@@ -78,6 +78,8 @@ static void EnemiesHitPlayer(Player* player, EntityPool* enemies)
 
     for (int i = 0; i < EntityPoolCapacity(enemies); i++)
     {
+        if (PlayerIsInvulnerable(player)) return;
+
         if (!EntityPoolIsActive(enemies, i)) continue;
         Enemy* enemy = EntityPoolAt(enemies, i);
 
@@ -96,6 +98,8 @@ static void EnemyBulletsHitPlayer(Player* player, EntityPool* enemyBullets)
 
     for (int i = 0; i < EntityPoolCapacity(enemyBullets); i++)
     {
+        if (PlayerIsInvulnerable(player)) return;
+
         if (!EntityPoolIsActive(enemyBullets, i)) continue;
         Bullet* bullet = EntityPoolAt(enemyBullets, i);
 

@@ -18,6 +18,8 @@ constexpr int PLAYER_START_LIVES            = 3;
 constexpr int PLAYER_MAX_ENERGY             = 100;
 constexpr float PLAYER_FIRE_COOLDOWN        = 0.2f;
 constexpr float PLAYER_BULLET_SPEED         = 500.0f;
+constexpr float PLAYER_INVULNERABLE_TIME    = 3.0f;
+constexpr float PLAYER_BLINK_RATE           = 10.0f;
 
 // Bullets
 constexpr int PLAYER_BULLETS_CAPACITY       = 32;

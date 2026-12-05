@@ -18,6 +18,7 @@ AIV Videogame Programming, 3rd year
 - Enemy shooting: each enemy fires after a random delay, straight down or aimed at the player depending on type
 - Waves: enemies spawn from a table of 10 waves. The spawner reports when the last wave is done
 - Collisions: player bullets damage enemies and give score by type, enemy and player bullets cancel each other, enemies and enemy bullets take energy from the player
+- Lives and energy: at zero energy the player loses a life and gets full energy back. When hit will be invulnerable for 3 seconds, blink and ignore inputs
 
 ## Controls
 
@@ -40,7 +41,7 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `gfx/atlas`: loads the atlas, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/animation`: frame sequence with frame time, looping and reset
 - `world/level`: scrolling sea and islands
-- `world/player`: position, movement, sprite and shadow of the plane, fire cooldown, energy lost
+- `world/player`: position, movement, sprite and shadow of the plane, fire cooldown, energy, lives, invulnerability and blinking
 - `world/bullet`: bullet data, fire, movement, release off screen and drawing
 - `world/enemy`: enemy data, types, behaviors, spawn, movement, shooting, release off screen and drawing
 - `systems/collision`: hitbox from a sprite, rectangle check, `CollisionUpdate`: player bullet and enemy, enemy bullet and player bullet, enemy and player, enemy bullet and player
@@ -50,6 +51,11 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.17 - Player damage
+- `PlayerHit` removes energy, at zero it removes a life and starts 3 seconds of invulnerability with blinking
+- Input and collisions ignored while invulnerable
+- Game Over when the last life is lost
 
 ### 0.16 - Collision
 - `CollisionUpdate`: player bullet and enemy, enemy bullet and player bullet, enemy and player, enemy bullet and player

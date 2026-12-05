@@ -22,6 +22,7 @@ typedef struct Player
     int energy;
     float fireCooldown;
     float invulnerableTimer;
+    bool lostLife;
 } Player;
 
 /**
@@ -30,18 +31,23 @@ typedef struct Player
 void PlayerInit(Player* player, const Atlas* atlas);
 
 /**
- * @brief Moves the player within the screen, animates it and handles the fire cooldown
- * @param input Movement direction and fire button
+ * @brief Moves the player within the screen, animates it and handles the fire cooldown and invulnerability
+ * @param input Movement direction and fire button, ignored while invulnerable
  * @param deltaTime Seconds since last frame
  * @return true if the player fires this frame
  */
 bool PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime);
 
 /**
- * @brief Removes energy from the player
+ * @brief Removes energy from the player, ignored while invulnerable. When the energy reaches zero the player loses a life, gets full energy and becomes invulnerable
  * @param amount Energy points lost
  */
 void PlayerHit(Player* player, int amount);
+
+/**
+ * @brief Checks if the player is invulnerable
+ */
+bool PlayerIsInvulnerable(const Player* player);
 
 /**
  * @brief Returns the position where the player's bullets start
@@ -49,6 +55,6 @@ void PlayerHit(Player* player, int amount);
 Vector2 PlayerMuzzle(const Player* player);
 
 /**
- * @brief Draws the player
+ * @brief Draws the player, blinking while invulnerable
  */
 void PlayerDraw(const Player* player, const Atlas* atlas);

@@ -183,6 +183,19 @@ static void UpdatePlaying(Game* game, float deltaTime)
     BulletsUpdate(game->enemyBullets, deltaTime);
     game->score += CollisionUpdate(&game->player, game->playerBullets, game->enemyBullets, game->enemies);
 
+    if (game->player.lostLife)
+    {
+        game->player.lostLife = false;
+        TraceLog(LOG_INFO, "GAME: explosion at (%.0f, %.0f), lives %d", game->player.pos.x, game->player.pos.y, game->player.lives);
+        // TODO: Add VFX
+    }
+
+    if (game->player.lives <= 0)
+    {
+        GameChangeState(game, STATE_GAME_OVER);
+        return;
+    }
+
     if (IsKeyPressed(KEY_F1))
     {
         game->showHitboxes = !game->showHitboxes;
