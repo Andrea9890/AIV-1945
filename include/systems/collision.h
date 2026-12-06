@@ -19,11 +19,12 @@ Rectangle HitboxFromSprite(Vector2 center, Rectangle frameRect, float shrink);
 bool CollisionCheck(Rectangle a, Rectangle b);
 
 /**
- * @brief Checks the collisions between the player, the enemies and the bullets and applies their effects
+ * @brief Checks the collisions between the player, the enemies and the bullets, applies their effects and spawns the explosions
  * @param enemyBullets Bullets fired by the enemies
+ * @param explosions Pool where the explosions are spawned
  * @return Score gained this frame
  */
-int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* enemies);
+int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* enemies, EntityPool* explosions);
 
 /**
  * @brief Draws the hitboxes of all the entities

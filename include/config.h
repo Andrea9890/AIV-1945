@@ -58,6 +58,12 @@ constexpr int SCORE_ENEMY_GREEN             = 100;
 constexpr int SCORE_ENEMY_WHITE             = 200;
 constexpr int SCORE_ENEMY_BIG               = 500;
 
+// Explosions
+constexpr int EXPLOSIONS_CAPACITY           = 32;
+constexpr float EXPLOSION_FRAME_TIME        = 0.06f;
+constexpr int EXPLOSION_SMALL_FRAME_COUNT   = 6;
+constexpr int EXPLOSION_BIG_FRAME_COUNT     = 7;
+
 // Spawner
 constexpr float SPAWNER_SIDE_Y              = 60.0f;
 

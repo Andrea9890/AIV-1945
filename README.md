@@ -19,6 +19,7 @@ AIV Videogame Programming, 3rd year
 - Waves: enemies spawn from a table of 10 waves. The spawner reports when the last wave is done
 - Collisions: player bullets damage enemies and give score by type, enemy and player bullets cancel each other, enemies and enemy bullets take energy from the player
 - Lives and energy: at zero energy the player loses a life and gets full energy back. When hit will be invulnerable for 3 seconds, blink and ignore inputs
+- Explosions: small on a killed enemy, a ramming enemy and when two bullets cancel each other, big for the big enemy and when the player loses a life
 
 ## Controls
 
@@ -35,8 +36,8 @@ AIV Videogame Programming, 3rd year
 Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
-- `include/config.h`: game constants (window, player, bullets, enemies, collision, level)
-- `core/game`: the `Game` struct, state machine, input reading, player bullet, enemy bullet and enemy pools
+- `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, level)
+- `core/game`: the `Game` struct, state machine, input reading, player bullet, enemy bullet, enemy and explosion pools
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`
 - `gfx/atlas`: loads the atlas, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/animation`: frame sequence with frame time, looping and reset
@@ -44,13 +45,18 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `world/player`: position, movement, sprite and shadow of the plane, fire cooldown, energy, lives, invulnerability and blinking
 - `world/bullet`: bullet data, fire, movement, release off screen and drawing
 - `world/enemy`: enemy data, types, behaviors, spawn, movement, shooting, release off screen and drawing
-- `systems/collision`: hitbox from a sprite, rectangle check, `CollisionUpdate`: player bullet and enemy, enemy bullet and player bullet, enemy and player, enemy bullet and player
+- `world/explosion`: explosion data, small and big size, spawn, one-shot animation, release at the end and drawing
+- `systems/collision`: hitbox from a sprite, rectangle check, `CollisionUpdate`: player bullet and enemy, enemy bullet and player bullet, enemy and player, enemy bullet and player. Spawns the explosions
 - `systems/spawner`: wave table, timer and enemy spawn, `finished` flag after the last wave
 - `aiv/aiv_array`: dynamic array with push, remove, clear and sort functions
 - `aiv/aiv_map`: hash map with a fixed number of buckets
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.18 - Explosions
+- `Explosion` spawn, update and draw using an `EntityPool`, small and big size
+- Spawned on enemy killed, enemy hit the player, bullets cancel each other and when the player loses a life
 
 ### 0.17 - Player damage
 - `PlayerHit` removes energy, at zero it removes a life and starts 3 seconds of invulnerability with blinking

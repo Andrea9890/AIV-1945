@@ -2,6 +2,7 @@
 #include "config.h"
 #include "world/bullet.h"
 #include "world/enemy.h"
+#include "world/explosion.h"
 
 static const int ENEMY_SCORES[] =
 {
@@ -16,7 +17,12 @@ static Rectangle PlayerHitbox(const Player* player)
     return HitboxFromSprite(player->pos, frame, HITBOX_SHRINK);
 }
 
-static int PlayerBulletsHitEnemies(EntityPool* playerBullets, EntityPool* enemies)
+static ExplosionSize EnemyExplosionSize(const Enemy* enemy)
+{
+    return enemy->type == ENEMY_BIG ? EXPLOSION_BIG : EXPLOSION_SMALL;
+}
+
+static int PlayerBulletsHitEnemies(EntityPool* playerBullets, EntityPool* enemies, EntityPool* explosions)
 {
     int score = 0;
 
@@ -37,8 +43,7 @@ static int PlayerBulletsHitEnemies(EntityPool* playerBullets, EntityPool* enemie
             if (enemy->hp <= 0)
             {
                 score += ENEMY_SCORES[enemy->type];
-                TraceLog(LOG_INFO, "COLLISION: explosion at (%.0f, %.0f)", enemy->pos.x, enemy->pos.y);
-                // TODO: Add VFX
+                ExplosionSpawn(explosions, enemy->pos, EnemyExplosionSize(enemy));
                 EntityPoolRelease(enemies, enemy);
             }
 
@@ -48,7 +53,7 @@ static int PlayerBulletsHitEnemies(EntityPool* playerBullets, EntityPool* enemie
     return score;
 }
 
-static void PlayerBulletsHitEnemyBullets(EntityPool* playerBullets, EntityPool* enemyBullets)
+static void PlayerBulletsHitEnemyBullets(EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* explosions)
 {
     for (int i = 0; i < EntityPoolCapacity(enemyBullets); i++)
     {
@@ -63,8 +68,7 @@ static void PlayerBulletsHitEnemyBullets(EntityPool* playerBullets, EntityPool* 
             if (!CollisionCheck(enemyBullet->hitbox, playerBullet->hitbox)) continue;
 
             Vector2 middle = { (enemyBullet->pos.x + playerBullet->pos.x) * 0.5f, (enemyBullet->pos.y + playerBullet->pos.y) * 0.5f };
-            TraceLog(LOG_INFO, "COLLISION: explosion at (%.0f, %.0f)", middle.x, middle.y);
-            // TODO: Add VFX
+            ExplosionSpawn(explosions, middle, EXPLOSION_SMALL);
             EntityPoolRelease(enemyBullets, enemyBullet);
             EntityPoolRelease(playerBullets, playerBullet);
             break;
@@ -72,7 +76,7 @@ static void PlayerBulletsHitEnemyBullets(EntityPool* playerBullets, EntityPool* 
     }
 }
 
-static void EnemiesHitPlayer(Player* player, EntityPool* enemies)
+static void EnemiesHitPlayer(Player* player, EntityPool* enemies, EntityPool* explosions)
 {
     Rectangle playerBox = PlayerHitbox(player);
 
@@ -85,8 +89,7 @@ static void EnemiesHitPlayer(Player* player, EntityPool* enemies)
 
         if (!CollisionCheck(enemy->hitbox, playerBox)) continue;
 
-        TraceLog(LOG_INFO, "COLLISION: explosion at (%.0f, %.0f)", enemy->pos.x, enemy->pos.y);
-        // TODO: Add VFX
+        ExplosionSpawn(explosions, enemy->pos, EnemyExplosionSize(enemy));
         EntityPoolRelease(enemies, enemy);
         PlayerHit(player, ENEMY_CONTACT_DAMAGE);
     }
@@ -122,11 +125,11 @@ bool CollisionCheck(Rectangle a, Rectangle b)
     return CheckCollisionRecs(a, b);
 }
 
-int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* enemies)
+int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* enemies, EntityPool* explosions)
 {
-    int score = PlayerBulletsHitEnemies(playerBullets, enemies);
-    PlayerBulletsHitEnemyBullets(playerBullets, enemyBullets);
-    EnemiesHitPlayer(player, enemies);
+    int score = PlayerBulletsHitEnemies(playerBullets, enemies, explosions);
+    PlayerBulletsHitEnemyBullets(playerBullets, enemyBullets, explosions);
+    EnemiesHitPlayer(player, enemies, explosions);
     EnemyBulletsHitPlayer(player, enemyBullets);
     return score;
 }

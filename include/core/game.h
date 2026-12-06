@@ -24,6 +24,7 @@ typedef struct Game
     EntityPool* playerBullets;
     EntityPool* enemyBullets;
     EntityPool* enemies;
+    EntityPool* explosions;
     Spawner spawner;
     int menuIndex;
     int score;

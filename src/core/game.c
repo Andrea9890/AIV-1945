@@ -5,6 +5,7 @@
 #include "world/bullet.h"
 #include "systems/collision.h"
 #include "world/enemy.h"
+#include "world/explosion.h"
 
 static const char* const STATE_NAMES[] = {
     [STATE_SPLASH]      = "SPLASH",
@@ -65,6 +66,16 @@ bool GameInit(Game* game)
         return false;
     }
 
+    game->explosions = EntityPoolCreate(EXPLOSIONS_CAPACITY, sizeof(Explosion));
+    if (game->explosions == nullptr)
+    {
+        EntityPoolDestroy(game->enemies);
+        EntityPoolDestroy(game->enemyBullets);
+        EntityPoolDestroy(game->playerBullets);
+        AtlasUnload(&game->atlas);
+        return false;
+    }
+
     LevelInit(&game->level);
     PlayerInit(&game->player, &game->atlas);
 
@@ -75,6 +86,7 @@ void GameDeinit(Game* game)
 {
     if (game == nullptr) return;
 
+    EntityPoolDestroy(game->explosions);
     EntityPoolDestroy(game->enemies);
     EntityPoolDestroy(game->enemyBullets);
     EntityPoolDestroy(game->playerBullets);
@@ -96,6 +108,7 @@ void GameChangeState(Game* game, GameState next)
             BulletsClear(game->playerBullets);
             BulletsClear(game->enemyBullets);
             EnemiesClear(game->enemies);
+            ExplosionsClear(game->explosions);
             SpawnerInit(&game->spawner, SPAWNER_WAVES, SPAWNER_WAVE_COUNT);
             LevelInit(&game->level);
             PlayerInit(&game->player, &game->atlas);
@@ -181,13 +194,14 @@ static void UpdatePlaying(Game* game, float deltaTime)
     SpawnerUpdate(&game->spawner, deltaTime, game->enemies);
     EnemiesUpdate(game->enemies, game->enemyBullets, game->player.pos, deltaTime);
     BulletsUpdate(game->enemyBullets, deltaTime);
-    game->score += CollisionUpdate(&game->player, game->playerBullets, game->enemyBullets, game->enemies);
+    ExplosionsUpdate(game->explosions, deltaTime);
+    game->score += CollisionUpdate(&game->player, game->playerBullets, game->enemyBullets, game->enemies, game->explosions);
 
     if (game->player.lostLife)
     {
         game->player.lostLife = false;
-        TraceLog(LOG_INFO, "GAME: explosion at (%.0f, %.0f), lives %d", game->player.pos.x, game->player.pos.y, game->player.lives);
-        // TODO: Add VFX
+        ExplosionSpawn(game->explosions, game->player.pos, EXPLOSION_BIG);
+        TraceLog(LOG_INFO, "GAME: player lost a life, lives %d", game->player.lives);
     }
 
     if (game->player.lives <= 0)
@@ -261,6 +275,7 @@ static void DrawPlaying(const Game* game)
     BulletsDraw(game->playerBullets, &game->atlas);
     BulletsDraw(game->enemyBullets, &game->atlas);
     PlayerDraw(&game->player, &game->atlas);
+    ExplosionsDraw(game->explosions, &game->atlas);
     if (game->showHitboxes)
     {
         CollisionDrawHitboxes(&game->player, game->playerBullets, game->enemyBullets, game->enemies);
