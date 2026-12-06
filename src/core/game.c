@@ -42,6 +42,8 @@ bool GameInit(Game* game)
         return false;
     }
 
+    BitmapFontInit(&game->font, game->atlas.texture);
+
     game->playerBullets = EntityPoolCreate(PLAYER_BULLETS_CAPACITY, sizeof(Bullet));
     if (game->playerBullets == nullptr)
     {
@@ -258,14 +260,45 @@ static void DrawStateName(GameState state)
     DrawText(name,(SCREEN_WIDTH - width) * 0.5f,(SCREEN_HEIGHT - STATE_NAME_FONT_SIZE) * 0.5f, STATE_NAME_FONT_SIZE, RAYWHITE);
 }
 
+static void DrawCenteredText(const Game* game, const char* text, float y, float scale, Color tint)
+{
+    Vector2 size = BitmapFontMeasure(&game->font, text, scale);
+    BitmapFontDrawText(&game->font, text, (Vector2){ (SCREEN_WIDTH - size.x) * 0.5f, y }, scale, tint);
+}
+
 static void DrawSplash(const Game* game)
 {
     DrawStateName(STATE_SPLASH);
+
+    // Testing
+    AtlasDraw(&game->atlas, SPRITE_TEXT_GET_READY_YELLOW, (Vector2){ SCREEN_WIDTH * 0.5f, 150.0f }, WHITE);
+    AtlasDraw(&game->atlas, SPRITE_TEXT_GET_READY_ORANGE, (Vector2){ SCREEN_WIDTH * 0.5f, 175.0f }, WHITE);
+    DrawCenteredText(game, "Press enter", 400.0f, 2.0f, WHITE);
 }
 
 static void DrawMenu(const Game* game)
 {
     DrawStateName(STATE_MENU);
+
+    // Testing
+    static const SpriteId menu[] =
+    {
+        SPRITE_TEXT_PLAY_GAME, SPRITE_TEXT_OPTIONS, SPRITE_TEXT_SCORING, SPRITE_TEXT_QUIT,
+    };
+
+    AtlasDraw(&game->atlas, SPRITE_TEXT_HIGH_SCORES_YELLOW, (Vector2){ SCREEN_WIDTH * 0.5f, 100.0f }, WHITE);
+
+    for (int i = 0; i < 4; i++)
+    {
+        Vector2 center = { SCREEN_WIDTH * 0.5f, 290.0f + i * 30.0f };
+        AtlasDraw(&game->atlas, menu[i], center, WHITE);
+
+        if (i == game->menuIndex)
+        {
+            Vector2 arrow = { center.x - game->atlas.frames[menu[i]].width * 0.5f - 14.0f, center.y };
+            AtlasDraw(&game->atlas, SPRITE_TEXT_MENU_ARROW, arrow, WHITE);
+        }
+    }
 }
 
 static void DrawPlaying(const Game* game)
@@ -281,11 +314,30 @@ static void DrawPlaying(const Game* game)
         CollisionDrawHitboxes(&game->player, game->playerBullets, game->enemyBullets, game->enemies);
     }
     DrawStateName(STATE_PLAYING);
+
+    // Testing
+    float scoreWidth = game->atlas.frames[SPRITE_TEXT_SCORE].width;
+    AtlasDraw(&game->atlas, SPRITE_TEXT_SCORE, (Vector2){ 10.0f + scoreWidth * 0.5f, 16.5f }, WHITE);
+    BitmapFontDrawNumber(&game->font, game->score, (Vector2){ 10.0f + scoreWidth + 8.0f, 10.0f }, 1.0f, WHITE);
+
+    float waveWidth = game->atlas.frames[SPRITE_TEXT_WAVE].width;
+    AtlasDraw(&game->atlas, SPRITE_TEXT_WAVE, (Vector2){ 480.0f + waveWidth * 0.5f, 16.5f }, WHITE);
+    BitmapFontDrawNumber(&game->font, game->spawner.waveIndex + 1, (Vector2){ 480.0f + waveWidth + 8.0f, 10.0f }, 1.0f, WHITE);
+
+    const char* status = TextFormat("Lives %d  Energy %d", game->player.lives, game->player.energy);
+    BitmapFontDrawText(&game->font, status, (Vector2){ 10.0f, SCREEN_HEIGHT - 24.0f }, 1.0f, YELLOW);
 }
 
 static void DrawGameOver(const Game* game)
 {
     DrawStateName(STATE_GAME_OVER);
+
+    // Testing
+    AtlasDraw(&game->atlas, SPRITE_TEXT_GAME_OVER_YELLOW, (Vector2){ SCREEN_WIDTH * 0.5f, 150.0f }, WHITE);
+    AtlasDraw(&game->atlas, SPRITE_TEXT_HIGH_SCORES_ORANGE, (Vector2){ SCREEN_WIDTH * 0.5f, 290.0f }, WHITE);
+    DrawCenteredText(game, TextFormat("Score: %d", game->score), 320.0f, 2.0f, WHITE);
+    DrawCenteredText(game, TextFormat("High score: %d", game->highScore), 350.0f, 2.0f, YELLOW);
+    DrawCenteredText(game, "Press enter", 420.0f, 2.0f, WHITE);
 }
 
 void GameDraw(const Game* game)

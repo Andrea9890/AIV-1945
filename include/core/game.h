@@ -2,6 +2,7 @@
 
 #include "core/entity_pool.h"
 #include "gfx/atlas.h"
+#include "gfx/bitmap_font.h"
 #include "systems/spawner.h"
 #include "world/level.h"
 #include "world/player.h"
@@ -19,6 +20,7 @@ typedef struct Game
 {
     GameState state;
     Atlas atlas;
+    BitmapFont font;
     Level level;
     Player player;
     EntityPool* playerBullets;

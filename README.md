@@ -20,6 +20,7 @@ AIV Videogame Programming, 3rd year
 - Collisions: player bullets damage enemies and give score by type, enemy and player bullets cancel each other, enemies and enemy bullets take energy from the player
 - Lives and energy: at zero energy the player loses a life and gets full energy back. When hit will be invulnerable for 3 seconds, blink and ignore inputs
 - Explosions: small on a killed enemy, a ramming enemy and when two bullets cancel each other, big for the big enemy and when the player loses a life
+- Bitmap font: text and numbers drawn with the letters of the atlas, with scale and tint. Score, wave, game over, menu entries drawn as sprites from the atlas
 
 ## Controls
 
@@ -37,9 +38,10 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
 - `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, level)
-- `core/game`: the `Game` struct, state machine, input reading, player bullet, enemy bullet, enemy and explosion pools
+- `core/game`: the `Game` struct, state machine, input reading, player bullet, enemy bullet, enemy and explosion pools and font
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`
-- `gfx/atlas`: loads the atlas, holds the sprite rectangles (`SpriteId`) and draws the sprites
+- `gfx/atlas`: loads the atlas, makes the black behind the texts transparent, holds the sprite rectangles (`SpriteId`) and draws the sprites
+- `gfx/bitmap_font`: table with one rectangle for each character (A-Z, `.`, `!`, `:`, 0-9), draws and measures text and numbers
 - `gfx/animation`: frame sequence with frame time, looping and reset
 - `world/level`: scrolling sea and islands
 - `world/player`: position, movement, sprite and shadow of the plane, fire cooldown, energy, lives, invulnerability and blinking
@@ -53,6 +55,10 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.19 - Bitmap font
+- `BitmapFont` with one rectangle for each character: draw text, draw number and measure text
+- Score, wave, game over, menu entries drawn as sprites from the atlas
 
 ### 0.18 - Explosions
 - `Explosion` spawn, update and draw using an `EntityPool`, small and big size
