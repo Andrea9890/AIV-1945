@@ -67,6 +67,15 @@ constexpr int EXPLOSION_BIG_FRAME_COUNT     = 7;
 // Spawner
 constexpr float SPAWNER_SIDE_Y              = 60.0f;
 
+// HUD
+constexpr float HUD_MARGIN                  = 10.0f;
+constexpr float HUD_LABEL_SPACING           = 8.0f;
+constexpr float HUD_WAVE_X                  = 480.0f;
+constexpr float HUD_LIFE_ICON_SCALE         = 0.5f;
+constexpr float HUD_LIFE_ICON_SPACING       = 4.0f;
+constexpr int HUD_ENERGY_BORDER             = 2;
+constexpr float HUD_ENERGY_LOW_PERCENT      = 0.3f;
+
 // Level
 constexpr float LEVEL_SCROLL_SPEED          = 60.0f;
 constexpr int LEVEL_MAX_ISLANDS             = 8;

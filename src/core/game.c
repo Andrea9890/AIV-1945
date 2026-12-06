@@ -2,6 +2,7 @@
 #include "config.h"
 #include "core/entity_pool.h"
 #include "raylib/raylib.h"
+#include "ui/hud.h"
 #include "world/bullet.h"
 #include "systems/collision.h"
 #include "world/enemy.h"
@@ -314,18 +315,7 @@ static void DrawPlaying(const Game* game)
         CollisionDrawHitboxes(&game->player, game->playerBullets, game->enemyBullets, game->enemies);
     }
     DrawStateName(STATE_PLAYING);
-
-    // Testing
-    float scoreWidth = game->atlas.frames[SPRITE_TEXT_SCORE].width;
-    AtlasDraw(&game->atlas, SPRITE_TEXT_SCORE, (Vector2){ 10.0f + scoreWidth * 0.5f, 16.5f }, WHITE);
-    BitmapFontDrawNumber(&game->font, game->score, (Vector2){ 10.0f + scoreWidth + 8.0f, 10.0f }, 1.0f, WHITE);
-
-    float waveWidth = game->atlas.frames[SPRITE_TEXT_WAVE].width;
-    AtlasDraw(&game->atlas, SPRITE_TEXT_WAVE, (Vector2){ 480.0f + waveWidth * 0.5f, 16.5f }, WHITE);
-    BitmapFontDrawNumber(&game->font, game->spawner.waveIndex + 1, (Vector2){ 480.0f + waveWidth + 8.0f, 10.0f }, 1.0f, WHITE);
-
-    const char* status = TextFormat("Lives %d  Energy %d", game->player.lives, game->player.energy);
-    BitmapFontDrawText(&game->font, status, (Vector2){ 10.0f, SCREEN_HEIGHT - 24.0f }, 1.0f, YELLOW);
+    HudDraw(game);
 }
 
 static void DrawGameOver(const Game* game)

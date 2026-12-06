@@ -54,6 +54,8 @@ static const Rectangle SPRITE_FRAMES[] =
 
     [SPRITE_SEA]                        = ATLAS_GRID(8, 11, 1, 1),
 
+    [SPRITE_ENERGY_BAR]                 = {372, 211, 130, 14},
+
     [SPRITE_TEXT_HIGH_SCORES_YELLOW]    = {574, 127, 114, 13},
     [SPRITE_TEXT_HIGH_SCORES_ORANGE]    = {574, 144, 114, 13},
     [SPRITE_TEXT_SCORE]                 = {574, 161, 60, 13},

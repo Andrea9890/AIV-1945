@@ -21,6 +21,7 @@ AIV Videogame Programming, 3rd year
 - Lives and energy: at zero energy the player loses a life and gets full energy back. When hit will be invulnerable for 3 seconds, blink and ignore inputs
 - Explosions: small on a killed enemy, a ramming enemy and when two bullets cancel each other, big for the big enemy and when the player loses a life
 - Bitmap font: text and numbers drawn with the letters of the atlas, with scale and tint. Score, wave, game over, menu entries drawn as sprites from the atlas
+- HUD: score and wave at the top, lives and energy bar at the bottom right that turns red when low hp
 
 ## Controls
 
@@ -37,12 +38,13 @@ AIV Videogame Programming, 3rd year
 Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
-- `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, level)
+- `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, HUD, level)
 - `core/game`: the `Game` struct, state machine, input reading, player bullet, enemy bullet, enemy and explosion pools and font
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`
 - `gfx/atlas`: loads the atlas, makes the black behind the texts transparent, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/bitmap_font`: table with one rectangle for each character (A-Z, `.`, `!`, `:`, 0-9), draws and measures text and numbers
 - `gfx/animation`: frame sequence with frame time, looping and reset
+- `ui/hud`: `HudDraw` draws score, wave, lives and energy bar
 - `world/level`: scrolling sea and islands
 - `world/player`: position, movement, sprite and shadow of the plane, fire cooldown, energy, lives, invulnerability and blinking
 - `world/bullet`: bullet data, fire, movement, release off screen and drawing
@@ -55,6 +57,10 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.20 - HUD
+- `HudDraw` drawn last: score, wave, lives and the atlas energy bar
+- The bar fill is green and turns red under 30% energy
 
 ### 0.19 - Bitmap font
 - `BitmapFont` with one rectangle for each character: draw text, draw number and measure text
