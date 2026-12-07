@@ -42,7 +42,7 @@ static bool IsOnScreen(const Enemy* enemy)
         && enemy->pos.y >= 0.0f && enemy->pos.y <= SCREEN_HEIGHT;
 }
 
-static void UpdateFire(Enemy* enemy, EntityPool* bullets, Vector2 target, float deltaTime)
+static void UpdateFire(Enemy* enemy, EntityPool* bullets, Vector2 target, const GameAudio* audio, float deltaTime)
 {
     if (!IsOnScreen(enemy)) return;
 
@@ -60,7 +60,10 @@ static void UpdateFire(Enemy* enemy, EntityPool* bullets, Vector2 target, float 
     {
         dir = Vector2Normalize(enemy->vel);
     }
-    BulletFire(bullets, enemy->pos, Vector2Scale(dir, ENEMY_BULLET_SPEED), BULLET_ENEMY);
+    if (BulletFire(bullets, enemy->pos, Vector2Scale(dir, ENEMY_BULLET_SPEED), BULLET_ENEMY))
+    {
+        GameAudioPlaySfx(audio, "enemy_shoot");
+    }
 }
 
 static void UpdateStraight(Enemy* enemy, float deltaTime)
@@ -152,7 +155,7 @@ Vector2 EnemyAimDirection(Vector2 from, Vector2 target)
     return Vector2Normalize(diff);
 }
 
-void EnemiesUpdate(EntityPool* pool, EntityPool* bullets, Vector2 target, float deltaTime)
+void EnemiesUpdate(EntityPool* pool, EntityPool* bullets, Vector2 target, const GameAudio* audio, float deltaTime)
 {
     for (int i = 0; i < EntityPoolCapacity(pool); i++)
     {
@@ -180,7 +183,7 @@ void EnemiesUpdate(EntityPool* pool, EntityPool* bullets, Vector2 target, float 
                 break;
         }
 
-        UpdateFire(enemy, bullets, target, deltaTime);
+        UpdateFire(enemy, bullets, target, audio, deltaTime);
         AnimationUpdate(&enemy->sprite, deltaTime);
         UpdateHitbox(enemy);
 

@@ -64,6 +64,11 @@ constexpr float EXPLOSION_FRAME_TIME        = 0.06f;
 constexpr int EXPLOSION_SMALL_FRAME_COUNT   = 6;
 constexpr int EXPLOSION_BIG_FRAME_COUNT     = 7;
 
+// Audio
+constexpr float MUSIC_VOLUME                = 0.3f;
+constexpr float SFX_VOLUME                  = 0.8f;
+constexpr int AUDIO_MAX_SFX                 = 16;
+
 // Spawner
 constexpr float SPAWNER_SIDE_Y              = 60.0f;
 

@@ -79,6 +79,8 @@ bool GameInit(Game* game)
         return false;
     }
 
+    GameAudioLoad(&game->audio);
+
     LevelInit(&game->level);
     PlayerInit(&game->player, &game->atlas);
 
@@ -89,6 +91,7 @@ void GameDeinit(Game* game)
 {
     if (game == nullptr) return;
 
+    GameAudioUnload(&game->audio);
     EntityPoolDestroy(game->explosions);
     EntityPoolDestroy(game->enemies);
     EntityPoolDestroy(game->enemyBullets);
@@ -115,9 +118,11 @@ void GameChangeState(Game* game, GameState next)
             SpawnerInit(&game->spawner, SPAWNER_WAVES, SPAWNER_WAVE_COUNT);
             LevelInit(&game->level);
             PlayerInit(&game->player, &game->atlas);
+            GameAudioPlayMusic(&game->audio);
             break;
 
         case STATE_GAME_OVER:
+            GameAudioStopMusic(&game->audio);
             if (game->score > game->highScore)
             {
                 game->highScore = game->score;
@@ -191,20 +196,29 @@ static void UpdatePlaying(Game* game, float deltaTime)
     if (PlayerUpdate(&game->player, &input, deltaTime))
     {
         Vector2 vel = { 0.0f, -PLAYER_BULLET_SPEED };
-        BulletFire(game->playerBullets, PlayerMuzzle(&game->player), vel, BULLET_NORMAL);
+        if (BulletFire(game->playerBullets, PlayerMuzzle(&game->player), vel, BULLET_NORMAL))
+        {
+            GameAudioPlaySfx(&game->audio, "shoot");
+        }
     }
     BulletsUpdate(game->playerBullets, deltaTime);
     SpawnerUpdate(&game->spawner, deltaTime, game->enemies);
-    EnemiesUpdate(game->enemies, game->enemyBullets, game->player.pos, deltaTime);
+    EnemiesUpdate(game->enemies, game->enemyBullets, game->player.pos, &game->audio, deltaTime);
     BulletsUpdate(game->enemyBullets, deltaTime);
     ExplosionsUpdate(game->explosions, deltaTime);
-    game->score += CollisionUpdate(&game->player, game->playerBullets, game->enemyBullets, game->enemies, game->explosions);
+    int energyBefore = game->player.energy;
+    game->score += CollisionUpdate(&game->player, game->playerBullets, game->enemyBullets, game->enemies, game->explosions, &game->audio);
 
     if (game->player.lostLife)
     {
         game->player.lostLife = false;
         ExplosionSpawn(game->explosions, game->player.pos, EXPLOSION_BIG);
+        GameAudioPlaySfx(&game->audio, "explosion_big");
         TraceLog(LOG_INFO, "GAME: player lost a life, lives %d", game->player.lives);
+    }
+    else if (game->player.energy < energyBefore)
+    {
+        GameAudioPlaySfx(&game->audio, "player_hit");
     }
 
     if (game->player.lives <= 0)
@@ -228,6 +242,8 @@ static void UpdateGameOver(Game* game, float deltaTime)
 
 void GameUpdate(Game* game, float deltaTime)
 {
+    GameAudioUpdate(&game->audio);
+
     switch (game->state)
     {
         case STATE_SPLASH:

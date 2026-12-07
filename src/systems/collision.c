@@ -22,7 +22,12 @@ static ExplosionSize EnemyExplosionSize(const Enemy* enemy)
     return enemy->type == ENEMY_BIG ? EXPLOSION_BIG : EXPLOSION_SMALL;
 }
 
-static int PlayerBulletsHitEnemies(EntityPool* playerBullets, EntityPool* enemies, EntityPool* explosions)
+static const char* EnemyExplosionSound(const Enemy* enemy)
+{
+    return enemy->type == ENEMY_BIG ? "explosion_big" : "explosion_small";
+}
+
+static int PlayerBulletsHitEnemies(EntityPool* playerBullets, EntityPool* enemies, EntityPool* explosions, const GameAudio* audio)
 {
     int score = 0;
 
@@ -44,6 +49,7 @@ static int PlayerBulletsHitEnemies(EntityPool* playerBullets, EntityPool* enemie
             {
                 score += ENEMY_SCORES[enemy->type];
                 ExplosionSpawn(explosions, enemy->pos, EnemyExplosionSize(enemy));
+                GameAudioPlaySfx(audio, EnemyExplosionSound(enemy));
                 EntityPoolRelease(enemies, enemy);
             }
 
@@ -76,7 +82,7 @@ static void PlayerBulletsHitEnemyBullets(EntityPool* playerBullets, EntityPool* 
     }
 }
 
-static void EnemiesHitPlayer(Player* player, EntityPool* enemies, EntityPool* explosions)
+static void EnemiesHitPlayer(Player* player, EntityPool* enemies, EntityPool* explosions, const GameAudio* audio)
 {
     Rectangle playerBox = PlayerHitbox(player);
 
@@ -90,6 +96,7 @@ static void EnemiesHitPlayer(Player* player, EntityPool* enemies, EntityPool* ex
         if (!CollisionCheck(enemy->hitbox, playerBox)) continue;
 
         ExplosionSpawn(explosions, enemy->pos, EnemyExplosionSize(enemy));
+        GameAudioPlaySfx(audio, EnemyExplosionSound(enemy));
         EntityPoolRelease(enemies, enemy);
         PlayerHit(player, ENEMY_CONTACT_DAMAGE);
     }
@@ -125,11 +132,11 @@ bool CollisionCheck(Rectangle a, Rectangle b)
     return CheckCollisionRecs(a, b);
 }
 
-int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* enemies, EntityPool* explosions)
+int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* enemies, EntityPool* explosions, const GameAudio* audio)
 {
-    int score = PlayerBulletsHitEnemies(playerBullets, enemies, explosions);
+    int score = PlayerBulletsHitEnemies(playerBullets, enemies, explosions, audio);
     PlayerBulletsHitEnemyBullets(playerBullets, enemyBullets, explosions);
-    EnemiesHitPlayer(player, enemies, explosions);
+    EnemiesHitPlayer(player, enemies, explosions, audio);
     EnemyBulletsHitPlayer(player, enemyBullets);
     return score;
 }

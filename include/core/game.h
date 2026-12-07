@@ -3,6 +3,7 @@
 #include "core/entity_pool.h"
 #include "gfx/atlas.h"
 #include "gfx/bitmap_font.h"
+#include "systems/game_audio.h"
 #include "systems/spawner.h"
 #include "world/level.h"
 #include "world/player.h"
@@ -21,6 +22,7 @@ typedef struct Game
     GameState state;
     Atlas atlas;
     BitmapFont font;
+    GameAudio audio;
     Level level;
     Player player;
     EntityPool* playerBullets;

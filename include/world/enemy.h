@@ -4,6 +4,7 @@
 #include "gfx/animation.h"
 #include "gfx/atlas.h"
 #include "raylib/raylib.h"
+#include "systems/game_audio.h"
 
 typedef enum EnemyType
 {
@@ -63,9 +64,10 @@ bool EnemySpawn(EntityPool* pool, EnemyType type, EnemyBehavior behavior, Vector
  * @brief Moves the enemies, fires their bullets and releases the enemies outside the screen
  * @param bullets Pool where the enemy bullets are fired
  * @param target Position the aimed shots point at
+ * @param audio Plays the enemy shooting sound
  * @param deltaTime Seconds since last frame
  */
-void EnemiesUpdate(EntityPool* pool, EntityPool* bullets, Vector2 target, float deltaTime);
+void EnemiesUpdate(EntityPool* pool, EntityPool* bullets, Vector2 target, const GameAudio* audio, float deltaTime);
 
 /**
  * @brief Returns the normalized vector that points from one position to another

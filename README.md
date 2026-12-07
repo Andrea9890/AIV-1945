@@ -21,6 +21,7 @@ AIV Videogame Programming, 3rd year
 - Lives and energy: at zero energy the player loses a life and gets full energy back. When hit will be invulnerable for 3 seconds, blink and ignore inputs
 - Explosions: small on a killed enemy, a ramming enemy and when two bullets cancel each other, big for the big enemy and when the player loses a life
 - Bitmap font: text and numbers drawn with the letters of the atlas, with scale and tint. Score, wave, game over, menu entries drawn as sprites from the atlas
+- Audio: background music and sound effects played by name from a table
 - HUD: score and wave at the top, lives and energy bar at the bottom right that turns red when low hp
 
 ## Controls
@@ -38,7 +39,7 @@ AIV Videogame Programming, 3rd year
 Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
-- `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, HUD, level)
+- `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, audio, HUD, level)
 - `core/game`: the `Game` struct, state machine, input reading, player bullet, enemy bullet, enemy and explosion pools and font
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`
 - `gfx/atlas`: loads the atlas, makes the black behind the texts transparent, holds the sprite rectangles (`SpriteId`) and draws the sprites
@@ -52,11 +53,16 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `world/explosion`: explosion data, small and big size, spawn, one-shot animation, release at the end and drawing
 - `systems/collision`: hitbox from a sprite, rectangle check, `CollisionUpdate`: player bullet and enemy, enemy bullet and player bullet, enemy and player, enemy bullet and player. Spawns the explosions
 - `systems/spawner`: wave table, timer and enemy spawn, `finished` flag after the last wave
+- `systems/game_audio`: sound effect table, loads the sounds and the music, plays an effect by name, updates the music stream
 - `aiv/aiv_array`: dynamic array with push, remove, clear and sort functions
 - `aiv/aiv_map`: hash map with a fixed number of buckets
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.21 - Audio
+- `GameAudio` loads the sounds and the music, `GameAudioPlaySfx` plays an effect by name from a table
+- Music and effects volumes in `config.h`
 
 ### 0.20 - HUD
 - `HudDraw` drawn last: score, wave, lives and the atlas energy bar
