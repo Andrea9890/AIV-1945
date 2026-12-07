@@ -3,6 +3,7 @@
 #include "core/entity_pool.h"
 #include "raylib/raylib.h"
 #include "ui/hud.h"
+#include "ui/screens.h"
 #include "world/bullet.h"
 #include "systems/collision.h"
 #include "world/enemy.h"
@@ -79,6 +80,13 @@ bool GameInit(Game* game)
         return false;
     }
 
+    const char* splashPath = TextFormat("%s%s", GetApplicationDirectory(), "assets/splash-screen.png");
+    game->splashImage = LoadTexture(splashPath);
+    if (!IsTextureValid(game->splashImage))
+    {
+        TraceLog(LOG_WARNING, "GAME: could not load splash image '%s'", splashPath);
+    }
+
     GameAudioLoad(&game->audio);
 
     LevelInit(&game->level);
@@ -92,6 +100,10 @@ void GameDeinit(Game* game)
     if (game == nullptr) return;
 
     GameAudioUnload(&game->audio);
+    if (IsTextureValid(game->splashImage))
+    {
+        UnloadTexture(game->splashImage);
+    }
     EntityPoolDestroy(game->explosions);
     EntityPoolDestroy(game->enemies);
     EntityPoolDestroy(game->enemyBullets);
@@ -130,6 +142,9 @@ void GameChangeState(Game* game, GameState next)
             break;
 
         case STATE_SPLASH:
+            game->splashTimer = 0.0f;
+            break;
+
         case STATE_COUNT:
             break;
     }
@@ -154,7 +169,7 @@ static void AdvanceOnEnter(Game *game, GameState next)
 
 static void UpdateSplash(Game* game, float deltaTime)
 {
-    AdvanceOnEnter(game, STATE_MENU);
+    ScreensUpdateSplash(game, GetKeyPressed() != 0, deltaTime);
 }
 
 static void UpdateMenu(Game* game, float deltaTime)
@@ -285,12 +300,7 @@ static void DrawCenteredText(const Game* game, const char* text, float y, float 
 
 static void DrawSplash(const Game* game)
 {
-    DrawStateName(STATE_SPLASH);
-
-    // Testing
-    AtlasDraw(&game->atlas, SPRITE_TEXT_GET_READY_YELLOW, (Vector2){ SCREEN_WIDTH * 0.5f, 150.0f }, WHITE);
-    AtlasDraw(&game->atlas, SPRITE_TEXT_GET_READY_ORANGE, (Vector2){ SCREEN_WIDTH * 0.5f, 175.0f }, WHITE);
-    DrawCenteredText(game, "Press enter", 400.0f, 2.0f, WHITE);
+    ScreensDrawSplash(game);
 }
 
 static void DrawMenu(const Game* game)

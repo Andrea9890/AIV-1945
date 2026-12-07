@@ -21,6 +21,7 @@ typedef struct Game
 {
     GameState state;
     Atlas atlas;
+    Texture2D splashImage;
     BitmapFont font;
     GameAudio audio;
     Level level;
@@ -31,6 +32,7 @@ typedef struct Game
     EntityPool* explosions;
     Spawner spawner;
     int menuIndex;
+    float splashTimer;
     int score;
     int highScore;
     bool showHitboxes;
