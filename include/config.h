@@ -81,6 +81,10 @@ constexpr float HUD_LIFE_ICON_SPACING       = 4.0f;
 constexpr int HUD_ENERGY_BORDER             = 2;
 constexpr float HUD_ENERGY_LOW_PERCENT      = 0.3f;
 
+// Screens
+constexpr float SPLASH_DURATION             = 8.0f;
+constexpr float SPLASH_FADE_TIME            = 0.5f;
+
 // Level
 constexpr float LEVEL_SCROLL_SPEED          = 60.0f;
 constexpr int LEVEL_MAX_ISLANDS             = 8;
