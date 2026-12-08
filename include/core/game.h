@@ -17,9 +17,18 @@ typedef enum GameState
     STATE_COUNT
 } GameState;
 
+typedef enum MenuScreen
+{
+    MENU_MAIN,
+    MENU_CONTROLS,
+    MENU_CREDITS,
+    MENU_SCORING
+} MenuScreen;
+
 typedef struct Game
 {
     GameState state;
+    MenuScreen menuScreen;
     Atlas atlas;
     Texture2D splashImage;
     BitmapFont font;
@@ -65,6 +74,11 @@ void GameDraw(const Game* game);
  * @brief Switches to another game state
  */
 void GameChangeState(Game* game, GameState next);
+
+/**
+ * @brief Resets the game to the initial state
+ */
+void GameReset(Game* game);
 
 /**
  * @brief Checks if the game should be quit

@@ -84,6 +84,13 @@ constexpr float HUD_ENERGY_LOW_PERCENT      = 0.3f;
 // Screens
 constexpr float SPLASH_DURATION             = 8.0f;
 constexpr float SPLASH_FADE_TIME            = 0.5f;
+constexpr int MENU_ITEM_COUNT               = 5;
+constexpr float MENU_FIRST_Y                = 230.0f;
+constexpr float MENU_ITEM_SPACING           = 36.0f;
+constexpr float MENU_ARROW_SPACING          = 14.0f;
+constexpr float MENU_TEXT_SCALE             = 1.0f;
+constexpr float MENU_TEXT_SPACING           = 22.0f;
+constexpr float MENU_SCORE_SPACING          = 20.0f;
 
 // Level
 constexpr float LEVEL_SCROLL_SPEED          = 60.0f;

@@ -24,31 +24,33 @@ AIV Videogame Programming, 3rd year
 - Audio: background music and sound effects played by name from a table
 - HUD: score and wave at the top, lives and energy bar at the bottom right that turns red when low hp
 - Splash screen: image that fades in, then goes to the menu after 8 seconds or on any key
+- Main menu: Play Game, Controls, Credits, Scoring and Quit with an arrow on the selected item, selection wraps around. Controls, Credits and Scoring are "sub-screens"
 
 ## Controls
 
 | Key | Action |
 |---|---|
 | Any key | Skip the splash or automatically goes to the menu in 8 seconds) |
-| `Enter`| Menu → Playing → Game Over → Menu |
+| `Up` / `Down` | Change the menu selection |
+| `Enter`| Confirm in the menu. Playing → Game Over → Menu |
 | Arrow keys or `WASD` | Move the plane (Playing only)|
 | `Space`| Shoot, hold to keep firing (Playing only)|
 | `F1`| Show or hide the hitboxes (Playing only)|
-| `Esc`| Quit|
+| `Esc`| Back from Controls, Credits and Scoring |
 
 ## Code
 
 Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
-- `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, audio, HUD, screens, level)
-- `core/game`: the `Game` struct, state machine, input reading, player bullet, enemy bullet, enemy and explosion pools and font
+- `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, audio, HUD, screens, menu, level)
+- `core/game`: the `Game` struct, state machine, input reading, `GameReset`, player bullet, enemy bullet, enemy and explosion pools and font
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`
 - `gfx/atlas`: loads the atlas, makes the black behind the texts transparent, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/bitmap_font`: table with one rectangle for each character (A-Z, `.`, `!`, `:`, 0-9), draws and measures text and numbers
 - `gfx/animation`: frame sequence with frame time, looping and reset
 - `ui/hud`: `HudDraw` draws score, wave, lives and energy bar
-- `ui/screens`: splash screen, `ScreensUpdateSplash` runs the timer and goes to the menu, `ScreensDrawSplash` draws the fading image
+- `ui/screens`: splash screen, `ScreensUpdateSplash` runs the timer and goes to the menu, `ScreensDrawSplash` draws the fading image. Menu: `ScreensWrapIndex`, `ScreensUpdateMenu` and `ScreensDrawMenu`
 - `world/level`: scrolling sea and islands
 - `world/player`: position, movement, sprite and shadow of the plane, fire cooldown, energy, lives, invulnerability and blinking
 - `world/bullet`: bullet data, fire, movement, release off screen and drawing
@@ -62,6 +64,11 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.23 - Main menu
+- `ScreensUpdateMenu` and `ScreensDrawMenu`: up and down selection with wrap, `Enter` to confirm
+- Play Game calls `GameReset` and starts the game, Quit closes it. Controls, Credits and Scoring are "sub-screens" of the menu, `Esc` goes back
+- Menu music and selection sounds
 
 ### 0.22 - Splash screen
 - `ScreensUpdateSplash` and `ScreensDrawSplash`: `splash-screen.png` fades in

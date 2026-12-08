@@ -119,17 +119,12 @@ void GameChangeState(Game* game, GameState next)
     {
         case STATE_MENU:
             game->menuIndex = 0;
+            game->menuScreen = MENU_MAIN;
+            GameAudioPlayMusic(&game->audio);
             break;
 
         case STATE_PLAYING:
-            game->score = 0;
-            BulletsClear(game->playerBullets);
-            BulletsClear(game->enemyBullets);
-            EnemiesClear(game->enemies);
-            ExplosionsClear(game->explosions);
-            SpawnerInit(&game->spawner, SPAWNER_WAVES, SPAWNER_WAVE_COUNT);
-            LevelInit(&game->level);
-            PlayerInit(&game->player, &game->atlas);
+            GameReset(game);
             GameAudioPlayMusic(&game->audio);
             break;
 
@@ -150,6 +145,18 @@ void GameChangeState(Game* game, GameState next)
     }
 
     game->state = next;
+}
+
+void GameReset(Game* game)
+{
+    game->score = 0;
+    BulletsClear(game->playerBullets);
+    BulletsClear(game->enemyBullets);
+    EnemiesClear(game->enemies);
+    ExplosionsClear(game->explosions);
+    SpawnerInit(&game->spawner, SPAWNER_WAVES, SPAWNER_WAVE_COUNT);
+    LevelInit(&game->level);
+    PlayerInit(&game->player, &game->atlas);
 }
 
 bool GameShouldQuit(const Game *game)
@@ -174,7 +181,17 @@ static void UpdateSplash(Game* game, float deltaTime)
 
 static void UpdateMenu(Game* game, float deltaTime)
 {
-    AdvanceOnEnter(game, STATE_PLAYING);
+    int step = 0;
+    if (IsKeyPressed(KEY_UP))
+    {
+        step -= 1;
+    }
+    if (IsKeyPressed(KEY_DOWN))
+    {
+        step += 1;
+    }
+
+    ScreensUpdateMenu(game, step, IsKeyPressed(KEY_ENTER), IsKeyPressed(KEY_ESCAPE));
 }
 
 static PlayerInput ReadPlayerInput()
@@ -305,27 +322,7 @@ static void DrawSplash(const Game* game)
 
 static void DrawMenu(const Game* game)
 {
-    DrawStateName(STATE_MENU);
-
-    // Testing
-    static const SpriteId menu[] =
-    {
-        SPRITE_TEXT_PLAY_GAME, SPRITE_TEXT_OPTIONS, SPRITE_TEXT_SCORING, SPRITE_TEXT_QUIT,
-    };
-
-    AtlasDraw(&game->atlas, SPRITE_TEXT_HIGH_SCORES_YELLOW, (Vector2){ SCREEN_WIDTH * 0.5f, 100.0f }, WHITE);
-
-    for (int i = 0; i < 4; i++)
-    {
-        Vector2 center = { SCREEN_WIDTH * 0.5f, 290.0f + i * 30.0f };
-        AtlasDraw(&game->atlas, menu[i], center, WHITE);
-
-        if (i == game->menuIndex)
-        {
-            Vector2 arrow = { center.x - game->atlas.frames[menu[i]].width * 0.5f - 14.0f, center.y };
-            AtlasDraw(&game->atlas, SPRITE_TEXT_MENU_ARROW, arrow, WHITE);
-        }
-    }
+    ScreensDrawMenu(game);
 }
 
 static void DrawPlaying(const Game* game)

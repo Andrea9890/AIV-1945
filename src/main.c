@@ -7,6 +7,7 @@ int main()
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "1945");
     SetTargetFPS(TARGET_FPS);
     InitAudioDevice();
+    SetExitKey(KEY_NULL);
 
     Game game;
     if (!GameInit(&game))

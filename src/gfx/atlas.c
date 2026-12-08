@@ -188,7 +188,13 @@ void AtlasDraw(const Atlas* atlas, SpriteId id, Vector2 center, Color tint)
 void AtlasDrawRotated(const Atlas* atlas, SpriteId id, Vector2 center, float rotation, Color tint)
 {
     Rectangle frame = atlas->frames[id];
-    Rectangle dest = { center.x, center.y, frame.width, frame.height };
+
+    Vector2 topLeft =
+    {
+        floorf(center.x - frame.width * 0.5f),
+        floorf(center.y - frame.height * 0.5f),
+    };
+    Rectangle dest = { topLeft.x + frame.width * 0.5f, topLeft.y + frame.height * 0.5f, frame.width, frame.height };
     Vector2 origin = { frame.width * 0.5f, frame.height * 0.5f };
 
     DrawTexturePro(atlas->texture, frame, dest, origin, rotation, tint);
