@@ -8,6 +8,9 @@
 #include "systems/collision.h"
 #include "world/enemy.h"
 #include "world/explosion.h"
+#include <string.h>
+
+static const char* const HIGH_SCORE_FILE = "highscore.dat";
 
 static const char* const STATE_NAMES[] = {
     [STATE_SPLASH]      = "SPLASH",
@@ -31,6 +34,46 @@ static void LoadWindowIcon()
 
     SetWindowIcon(icon);
     UnloadImage(icon);
+}
+
+static const char* HighScorePath()
+{
+    return TextFormat("%s%s", GetApplicationDirectory(), HIGH_SCORE_FILE);
+}
+
+static int LoadHighScore()
+{
+    const char* path = HighScorePath();
+    int size = 0;
+    unsigned char* data = LoadFileData(path, &size);
+    if (data == nullptr)
+    {
+        TraceLog(LOG_INFO, "GAME: no high score file '%s'", path);
+        return 0;
+    }
+
+    int value = 0;
+    if (size == (int)sizeof(int))
+    {
+        memcpy(&value, data, sizeof(int));
+    }
+    UnloadFileData(data);
+
+    if (size != (int)sizeof(int) || value < 0)
+    {
+        TraceLog(LOG_WARNING, "GAME: corrupted high score file '%s', ignored", path);
+        return 0;
+    }
+    return value;
+}
+
+static void SaveHighScore(int highScore)
+{
+    const char* path = HighScorePath();
+    if (!SaveFileData(path, &highScore, sizeof(int)))
+    {
+        TraceLog(LOG_WARNING, "GAME: could not save high score to '%s'", path);
+    }
 }
 
 bool GameInit(Game* game)
@@ -88,6 +131,7 @@ bool GameInit(Game* game)
     }
 
     GameAudioLoad(&game->audio);
+    game->highScore = LoadHighScore();
 
     LevelInit(&game->level);
     PlayerInit(&game->player, &game->atlas);
@@ -133,6 +177,7 @@ void GameChangeState(Game* game, GameState next)
             if (game->score > game->highScore)
             {
                 game->highScore = game->score;
+                SaveHighScore(game->highScore);
             }
             break;
 
@@ -150,10 +195,10 @@ void GameChangeState(Game* game, GameState next)
 void GameReset(Game* game)
 {
     game->score = 0;
-    BulletsClear(game->playerBullets);
-    BulletsClear(game->enemyBullets);
-    EnemiesClear(game->enemies);
-    ExplosionsClear(game->explosions);
+    EntityPoolClear(game->playerBullets);
+    EntityPoolClear(game->enemyBullets);
+    EntityPoolClear(game->enemies);
+    EntityPoolClear(game->explosions);
     SpawnerInit(&game->spawner, SPAWNER_WAVES, SPAWNER_WAVE_COUNT);
     LevelInit(&game->level);
     PlayerInit(&game->player, &game->atlas);
@@ -179,7 +224,7 @@ static void UpdateSplash(Game* game, float deltaTime)
     ScreensUpdateSplash(game, GetKeyPressed() != 0, deltaTime);
 }
 
-static void UpdateMenu(Game* game, float deltaTime)
+static void UpdateMenu(Game* game)
 {
     int step = 0;
     if (IsKeyPressed(KEY_UP))
@@ -267,7 +312,7 @@ static void UpdatePlaying(Game* game, float deltaTime)
     AdvanceOnEnter(game, STATE_GAME_OVER);
 }
 
-static void UpdateGameOver(Game* game, float deltaTime)
+static void UpdateGameOver(Game* game)
 {
     AdvanceOnEnter(game, STATE_MENU);
 }
@@ -283,7 +328,7 @@ void GameUpdate(Game* game, float deltaTime)
             break;
 
         case STATE_MENU:
-            UpdateMenu(game, deltaTime);
+            UpdateMenu(game);
             break;
 
         case STATE_PLAYING:
@@ -291,7 +336,7 @@ void GameUpdate(Game* game, float deltaTime)
             break;
 
         case STATE_GAME_OVER:
-            UpdateGameOver(game, deltaTime);
+            UpdateGameOver(game);
             break;
 
         case STATE_COUNT: break;
@@ -307,12 +352,6 @@ static void DrawStateName(GameState state)
     const char *name = STATE_NAMES[state];
     int width = MeasureText(name, STATE_NAME_FONT_SIZE);
     DrawText(name,(SCREEN_WIDTH - width) * 0.5f,(SCREEN_HEIGHT - STATE_NAME_FONT_SIZE) * 0.5f, STATE_NAME_FONT_SIZE, RAYWHITE);
-}
-
-static void DrawCenteredText(const Game* game, const char* text, float y, float scale, Color tint)
-{
-    Vector2 size = BitmapFontMeasure(&game->font, text, scale);
-    BitmapFontDrawText(&game->font, text, (Vector2){ (SCREEN_WIDTH - size.x) * 0.5f, y }, scale, tint);
 }
 
 static void DrawSplash(const Game* game)
@@ -343,14 +382,7 @@ static void DrawPlaying(const Game* game)
 
 static void DrawGameOver(const Game* game)
 {
-    DrawStateName(STATE_GAME_OVER);
-
-    // Testing
-    AtlasDraw(&game->atlas, SPRITE_TEXT_GAME_OVER_YELLOW, (Vector2){ SCREEN_WIDTH * 0.5f, 150.0f }, WHITE);
-    AtlasDraw(&game->atlas, SPRITE_TEXT_HIGH_SCORES_ORANGE, (Vector2){ SCREEN_WIDTH * 0.5f, 290.0f }, WHITE);
-    DrawCenteredText(game, TextFormat("Score: %d", game->score), 320.0f, 2.0f, WHITE);
-    DrawCenteredText(game, TextFormat("High score: %d", game->highScore), 350.0f, 2.0f, YELLOW);
-    DrawCenteredText(game, "Press enter", 420.0f, 2.0f, WHITE);
+    ScreensDrawGameOver(game);
 }
 
 void GameDraw(const Game* game)

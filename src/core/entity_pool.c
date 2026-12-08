@@ -103,6 +103,18 @@ void EntityPoolRelease(EntityPool* pool, void* element)
     pool->activeCount--;
 }
 
+void EntityPoolClear(EntityPool* pool)
+{
+    if (pool == nullptr) return;
+
+    for (int i = 0; i < EntityPoolCapacity(pool); i++)
+    {
+        bool* active = AivArrayAt(&pool->active, (size_t)i);
+        *active = false;
+    }
+    pool->activeCount = 0;
+}
+
 int EntityPoolCapacity(const EntityPool* pool)
 {
     return (int)pool->items.count;

@@ -78,10 +78,15 @@ void ScreensUpdateMenu(Game* game, int step, bool confirm, bool back)
     }
 }
 
+static void DrawCenteredScaled(const Game* game, const char* text, float y, float scale, Color tint)
+{
+    Vector2 size = BitmapFontMeasure(&game->font, text, scale);
+    BitmapFontDrawText(&game->font, text, (Vector2){ (SCREEN_WIDTH - size.x) * 0.5f, y }, scale, tint);
+}
+
 static void DrawCentered(const Game* game, const char* text, float y, Color tint)
 {
-    Vector2 size = BitmapFontMeasure(&game->font, text, MENU_TEXT_SCALE);
-    BitmapFontDrawText(&game->font, text, (Vector2){ (SCREEN_WIDTH - size.x) * 0.5f, y }, MENU_TEXT_SCALE, tint);
+    DrawCenteredScaled(game, text, y, MENU_TEXT_SCALE, tint);
 }
 
 static void DrawMainMenu(const Game* game)
@@ -183,6 +188,15 @@ void ScreensDrawMenu(const Game* game)
     }
 
     DrawCentered(game, "ESC: BACK", 420.0f, GRAY);
+}
+
+void ScreensDrawGameOver(const Game* game)
+{
+    AtlasDraw(&game->atlas, SPRITE_TEXT_GAME_OVER_YELLOW, (Vector2){ SCREEN_WIDTH * 0.5f, GAME_OVER_TITLE_Y }, WHITE);
+
+    DrawCenteredScaled(game, TextFormat("SCORE: %d", game->score), GAME_OVER_SCORE_Y, GAME_OVER_TEXT_SCALE, WHITE);
+    DrawCenteredScaled(game, TextFormat("HIGH SCORE: %d", game->highScore), GAME_OVER_HIGH_SCORE_Y, GAME_OVER_TEXT_SCALE, YELLOW);
+    DrawCentered(game, "PRESS ENTER TO GO BACK TO THE MENU", GAME_OVER_ENTER_Y, GRAY);
 }
 
 void ScreensUpdateSplash(Game* game, bool anyKey, float deltaTime)

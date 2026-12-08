@@ -76,11 +76,6 @@ void EnemiesUpdate(EntityPool* pool, EntityPool* bullets, Vector2 target, const 
 Vector2 EnemyAimDirection(Vector2 from, Vector2 target);
 
 /**
- * @brief Releases all the enemies in the pool
- */
-void EnemiesClear(EntityPool* pool);
-
-/**
  * @brief Draws all the active enemies
  */
 void EnemiesDraw(const EntityPool* pool, const Atlas* atlas);

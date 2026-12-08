@@ -195,17 +195,6 @@ void EnemiesUpdate(EntityPool* pool, EntityPool* bullets, Vector2 target, const 
     }
 }
 
-void EnemiesClear(EntityPool* pool)
-{
-    for (int i = 0; i < EntityPoolCapacity(pool); i++)
-    {
-        if (EntityPoolIsActive(pool, i))
-        {
-            EntityPoolRelease(pool, EntityPoolAt(pool, i));
-        }
-    }
-}
-
 void EnemiesDraw(const EntityPool* pool, const Atlas* atlas)
 {
     for (int i = 0; i < EntityPoolCapacity(pool); i++)

@@ -32,11 +32,6 @@ bool ExplosionSpawn(EntityPool* pool, Vector2 pos, ExplosionSize size);
 void ExplosionsUpdate(EntityPool* pool, float deltaTime);
 
 /**
- * @brief Releases all the explosions in the pool
- */
-void ExplosionsClear(EntityPool* pool);
-
-/**
  * @brief Draws all the active explosions
  */
 void ExplosionsDraw(const EntityPool* pool, const Atlas* atlas);

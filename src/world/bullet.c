@@ -63,17 +63,6 @@ void BulletsUpdate(EntityPool* pool, float deltaTime)
     }
 }
 
-void BulletsClear(EntityPool* pool)
-{
-    for (int i = 0; i < EntityPoolCapacity(pool); i++)
-    {
-        if (EntityPoolIsActive(pool, i))
-        {
-            EntityPoolRelease(pool, EntityPoolAt(pool, i));
-        }
-    }
-}
-
 void BulletsDraw(const EntityPool* pool, const Atlas* atlas)
 {
     for (int i = 0; i < EntityPoolCapacity(pool); i++)

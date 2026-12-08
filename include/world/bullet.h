@@ -35,11 +35,6 @@ bool BulletFire(EntityPool* pool, Vector2 pos, Vector2 vel, BulletType type);
 void BulletsUpdate(EntityPool* pool, float deltaTime);
 
 /**
- * @brief Releases all the bullets in the pool
- */
-void BulletsClear(EntityPool* pool);
-
-/**
  * @brief Draws all the active bullets
  */
 void BulletsDraw(const EntityPool* pool, const Atlas* atlas);

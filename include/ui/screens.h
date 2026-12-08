@@ -33,3 +33,8 @@ void ScreensUpdateMenu(Game* game, int step, bool confirm, bool back);
  * @brief Draws the current menu screen
  */
 void ScreensDrawMenu(const Game* game);
+
+/**
+ * @brief Draws the game over title with the final score and the high score
+ */
+void ScreensDrawGameOver(const Game* game);

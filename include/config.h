@@ -91,6 +91,11 @@ constexpr float MENU_ARROW_SPACING          = 14.0f;
 constexpr float MENU_TEXT_SCALE             = 1.0f;
 constexpr float MENU_TEXT_SPACING           = 22.0f;
 constexpr float MENU_SCORE_SPACING          = 20.0f;
+constexpr float GAME_OVER_TITLE_Y           = 150.0f;
+constexpr float GAME_OVER_SCORE_Y           = 240.0f;
+constexpr float GAME_OVER_HIGH_SCORE_Y      = 280.0f;
+constexpr float GAME_OVER_ENTER_Y          = 400.0f;
+constexpr float GAME_OVER_TEXT_SCALE        = 2.0f;
 
 // Level
 constexpr float LEVEL_SCROLL_SPEED          = 60.0f;

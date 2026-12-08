@@ -34,6 +34,11 @@ void* EntityPoolGet(EntityPool* pool);
 void EntityPoolRelease(EntityPool* pool, void* element);
 
 /**
+ * @brief Clears the pool slots
+ */
+void EntityPoolClear(EntityPool* pool);
+
+/**
  * @brief Returns the number of slots
  */
 int EntityPoolCapacity(const EntityPool* pool);

@@ -44,17 +44,6 @@ void ExplosionsUpdate(EntityPool* pool, float deltaTime)
     }
 }
 
-void ExplosionsClear(EntityPool* pool)
-{
-    for (int i = 0; i < EntityPoolCapacity(pool); i++)
-    {
-        if (EntityPoolIsActive(pool, i))
-        {
-            EntityPoolRelease(pool, EntityPoolAt(pool, i));
-        }
-    }
-}
-
 void ExplosionsDraw(const EntityPool* pool, const Atlas* atlas)
 {
     for (int i = 0; i < EntityPoolCapacity(pool); i++)
