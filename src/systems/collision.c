@@ -3,12 +3,19 @@
 #include "world/bullet.h"
 #include "world/enemy.h"
 #include "world/explosion.h"
+#include "world/perk.h"
 
 static const int ENEMY_SCORES[] =
 {
     [ENEMY_GREEN]   = SCORE_ENEMY_GREEN,
     [ENEMY_WHITE]   = SCORE_ENEMY_WHITE,
     [ENEMY_BIG]     = SCORE_ENEMY_BIG,
+};
+
+static const char* const PERK_SOUNDS[] =
+{
+    [PERK_LIFE]             = "perk_life",
+    [PERK_SPECIAL_BULLETS]  = "perk_special",
 };
 
 static Rectangle PlayerHitbox(const Player* player)
@@ -27,7 +34,7 @@ static const char* EnemyExplosionSound(const Enemy* enemy)
     return enemy->type == ENEMY_BIG ? "explosion_big" : "explosion_small";
 }
 
-static int PlayerBulletsHitEnemies(EntityPool* playerBullets, EntityPool* enemies, EntityPool* explosions, const GameAudio* audio)
+static int PlayerBulletsHitEnemies(EntityPool* playerBullets, EntityPool* enemies, EntityPool* explosions, EntityPool* perks, const GameAudio* audio)
 {
     int score = 0;
 
@@ -50,6 +57,7 @@ static int PlayerBulletsHitEnemies(EntityPool* playerBullets, EntityPool* enemie
                 score += ENEMY_SCORES[enemy->type];
                 ExplosionSpawn(explosions, enemy->pos, EnemyExplosionSize(enemy));
                 GameAudioPlaySfx(audio, EnemyExplosionSound(enemy));
+                PerkTryDrop(perks, enemy->pos);
                 EntityPoolRelease(enemies, enemy);
             }
 
@@ -120,6 +128,23 @@ static void EnemyBulletsHitPlayer(Player* player, EntityPool* enemyBullets)
     }
 }
 
+static void PerksHitPlayer(Player* player, EntityPool* perks, const GameAudio* audio)
+{
+    Rectangle playerBox = PlayerHitbox(player);
+
+    for (int i = 0; i < EntityPoolCapacity(perks); i++)
+    {
+        if (!EntityPoolIsActive(perks, i)) continue;
+        Perk* perk = EntityPoolAt(perks, i);
+
+        if (!CollisionCheck(perk->hitbox, playerBox)) continue;
+
+        PerkApply(perk, player);
+        GameAudioPlaySfx(audio, PERK_SOUNDS[perk->type]);
+        EntityPoolRelease(perks, perk);
+    }
+}
+
 Rectangle HitboxFromSprite(Vector2 center, Rectangle frameRect, float shrink)
 {
     float width = frameRect.width * shrink;
@@ -132,12 +157,13 @@ bool CollisionCheck(Rectangle a, Rectangle b)
     return CheckCollisionRecs(a, b);
 }
 
-int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* enemies, EntityPool* explosions, const GameAudio* audio)
+int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* enemies, EntityPool* explosions, EntityPool* perks, const GameAudio* audio)
 {
-    int score = PlayerBulletsHitEnemies(playerBullets, enemies, explosions, audio);
+    int score = PlayerBulletsHitEnemies(playerBullets, enemies, explosions, perks, audio);
     PlayerBulletsHitEnemyBullets(playerBullets, enemyBullets, explosions);
     EnemiesHitPlayer(player, enemies, explosions, audio);
     EnemyBulletsHitPlayer(player, enemyBullets);
+    PerksHitPlayer(player, perks, audio);
     return score;
 }
 
@@ -163,10 +189,22 @@ static void DrawEnemyHitboxes(const EntityPool* pool, Color color)
     }
 }
 
-void CollisionDrawHitboxes(const Player* player, const EntityPool* playerBullets, const EntityPool* enemyBullets, const EntityPool* enemies)
+static void DrawPerkHitboxes(const EntityPool* pool, Color color)
+{
+    for (int i = 0; i < EntityPoolCapacity(pool); i++)
+    {
+        if (!EntityPoolIsActive(pool, i)) continue;
+
+        const Perk* perk = AivArrayAt(&pool->items, (size_t)i);
+        DrawRectangleLinesEx(perk->hitbox, 1.0f, color);
+    }
+}
+
+void CollisionDrawHitboxes(const Player* player, const EntityPool* playerBullets, const EntityPool* enemyBullets, const EntityPool* enemies, const EntityPool* perks)
 {
     DrawBulletHitboxes(playerBullets, GREEN);
     DrawBulletHitboxes(enemyBullets, ORANGE);
     DrawEnemyHitboxes(enemies, RED);
+    DrawPerkHitboxes(perks, YELLOW);
     DrawRectangleLinesEx(PlayerHitbox(player), 1.0f, SKYBLUE);
 }

@@ -40,6 +40,7 @@ bool BulletFire(EntityPool* pool, Vector2 pos, Vector2 vel, BulletType type)
     bullet->pos = pos;
     bullet->vel = vel;
     bullet->type = type;
+    bullet->timer = 0.0f;
     UpdateHitbox(bullet);
     TraceLog(LOG_INFO, "BULLET: spawn at (%.0f, %.0f), active %d/%d", pos.x, pos.y, EntityPoolActiveCount(pool), EntityPoolCapacity(pool));
     return true;
@@ -53,6 +54,7 @@ void BulletsUpdate(EntityPool* pool, float deltaTime)
 
         Bullet* bullet = EntityPoolAt(pool, i);
         bullet->pos = Vector2Add(bullet->pos, Vector2Scale(bullet->vel, deltaTime));
+        bullet->timer += deltaTime;
         UpdateHitbox(bullet);
 
         if (IsOffScreen(bullet))
@@ -70,6 +72,15 @@ void BulletsDraw(const EntityPool* pool, const Atlas* atlas)
         if (!EntityPoolIsActive(pool, i)) continue;
 
         const Bullet* bullet = AivArrayAt(&pool->items, (size_t)i);
-        AtlasDraw(atlas, BULLET_SPRITES[bullet->type], bullet->pos, WHITE);
+        if (bullet->type == BULLET_SPECIAL)
+        {
+            int frame = (int)(bullet->timer / BULLET_SPECIAL_FRAME_TIME) % 2;
+            float rotation = atan2f(bullet->vel.x, -bullet->vel.y) * RAD2DEG;
+            AtlasDrawRotated(atlas, SPRITE_SPECIAL_BULLET_0 + frame, bullet->pos, rotation, WHITE);
+        }
+        else
+        {
+            AtlasDraw(atlas, BULLET_SPRITES[bullet->type], bullet->pos, WHITE);
+        }
     }
 }

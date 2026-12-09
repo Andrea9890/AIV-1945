@@ -16,6 +16,7 @@ typedef struct Bullet
     Vector2 pos;
     Vector2 vel;
     BulletType type;
+    float timer;
     Rectangle hitbox;
 } Bullet;
 

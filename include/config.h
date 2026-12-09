@@ -15,6 +15,7 @@ constexpr float PLAYER_SHADOW_OFFSET_Y      = 14.0f;
 constexpr unsigned char PLAYER_SHADOW_ALPHA = 90;
 constexpr int PLAYER_FRAME_COUNT            = 3;
 constexpr int PLAYER_START_LIVES            = 3;
+constexpr int PLAYER_MAX_LIVES              = 5;
 constexpr int PLAYER_MAX_ENERGY             = 100;
 constexpr float PLAYER_FIRE_COOLDOWN        = 0.2f;
 constexpr float PLAYER_BULLET_SPEED         = 500.0f;
@@ -27,6 +28,8 @@ constexpr int ENEMY_BULLETS_CAPACITY        = 32;
 constexpr float BULLET_HITBOX_WIDTH         = 8.0f;
 constexpr float BULLET_HITBOX_HEIGHT        = 16.0f;
 constexpr float BULLET_OFFSCREEN_MARGIN     = 16.0f;
+constexpr float BULLET_SPECIAL_FRAME_TIME   = 0.08f;
+constexpr float BULLET_SPECIAL_ANGLE        = 0.26f;
 
 // Enemies
 constexpr int ENEMIES_CAPACITY              = 16;
@@ -64,6 +67,15 @@ constexpr float EXPLOSION_FRAME_TIME        = 0.06f;
 constexpr int EXPLOSION_SMALL_FRAME_COUNT   = 6;
 constexpr int EXPLOSION_BIG_FRAME_COUNT     = 7;
 
+// Perks
+constexpr int PERKS_CAPACITY                = 8;
+constexpr int PERK_DROP_PERCENT             = 20;
+constexpr float PERK_FALL_SPEED             = 50.0f;
+constexpr float PERK_HITBOX_WIDTH           = 28.0f;
+constexpr float PERK_HITBOX_HEIGHT          = 14.0f;
+constexpr float PERK_OFFSCREEN_MARGIN       = 16.0f;
+constexpr float PERK_SPECIAL_DURATION       = 8.0f;
+
 // Audio
 constexpr float MUSIC_VOLUME                = 0.3f;
 constexpr float SFX_VOLUME                  = 0.8f;
@@ -98,7 +110,7 @@ constexpr float MENU_SCORE_SPACING          = 20.0f;
 constexpr float GAME_OVER_TITLE_Y           = 150.0f;
 constexpr float GAME_OVER_SCORE_Y           = 240.0f;
 constexpr float GAME_OVER_HIGH_SCORE_Y      = 280.0f;
-constexpr float GAME_OVER_ENTER_Y          = 400.0f;
+constexpr float GAME_OVER_ENTER_Y           = 400.0f;
 constexpr float GAME_OVER_TEXT_SCALE        = 2.0f;
 
 // Level

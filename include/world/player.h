@@ -22,6 +22,7 @@ typedef struct Player
     int energy;
     float fireCooldown;
     float invulnerableTimer;
+    float specialTimer;
     bool lostLife;
 } Player;
 
@@ -31,7 +32,7 @@ typedef struct Player
 void PlayerInit(Player* player, const Atlas* atlas);
 
 /**
- * @brief Moves the player within the screen, animates it and handles the fire cooldown and invulnerability
+ * @brief Moves the player within the screen, animates it and handles the fire cooldown, invulnerability and special bullets timer
  * @param input Movement direction and fire button, ignored while invulnerable
  * @param deltaTime Seconds since last frame
  * @return true if the player fires this frame
@@ -48,6 +49,11 @@ void PlayerHit(Player* player, int amount);
  * @brief Checks if the player is invulnerable
  */
 bool PlayerIsInvulnerable(const Player* player);
+
+/**
+ * @brief Checks if the special bullets are active
+ */
+bool PlayerHasSpecial(const Player* player);
 
 /**
  * @brief Returns the position where the player's bullets start

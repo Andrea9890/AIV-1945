@@ -20,15 +20,16 @@ Rectangle HitboxFromSprite(Vector2 center, Rectangle frameRect, float shrink);
 bool CollisionCheck(Rectangle a, Rectangle b);
 
 /**
- * @brief Checks the collisions between the player, the enemies and the bullets, applies their effects and spawns the explosions
+ * @brief Checks the collisions between the player, the enemies, the bullets and the perks, applies their effects, spawns the explosions and the perks dropped by the killed enemies
  * @param enemyBullets Bullets fired by the enemies
  * @param explosions Pool where the explosions are spawned
- * @param audio Plays the explosion sounds
+ * @param perks Pool where the perks are dropped and picked up
+ * @param audio Plays the explosion and perk sounds
  * @return Score gained this frame
  */
-int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* enemies, EntityPool* explosions, const GameAudio* audio);
+int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemyBullets, EntityPool* enemies, EntityPool* explosions, EntityPool* perks, const GameAudio* audio);
 
 /**
  * @brief Draws the hitboxes of all the entities
  */
-void CollisionDrawHitboxes(const Player* player, const EntityPool* playerBullets, const EntityPool* enemyBullets, const EntityPool* enemies);
+void CollisionDrawHitboxes(const Player* player, const EntityPool* playerBullets, const EntityPool* enemyBullets, const EntityPool* enemies, const EntityPool* perks);

@@ -28,6 +28,7 @@ AIV Videogame Programming, 3rd year
 - Game over screen: final score and high score, `Enter` goes back to the menu. The high score is saved in `highscore.dat` next to the exe
 - New game: `GameReset` empties every pool and restores player, level, spawner and score
 - Get ready: at the start of a game `GET READY!` blinks for 2 seconds. The player can move and the enemy spawner waits
+- Perks: a killed enemy can leave a `POW` that slowly falls down. The yellow one gives +1 life (up to 5), the red one makes the plane shoot three bullets in three directions at once for 8 seconds
 
 ## Controls
 
@@ -46,8 +47,8 @@ AIV Videogame Programming, 3rd year
 Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
-- `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, audio, HUD, screens, menu, level)
-- `core/game`: the `Game` struct, state machine, input reading, `GameReset`, player bullet, enemy bullet, enemy and explosion pools and font. Loads the high score at start and saves it
+- `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, perks, audio, HUD, screens, menu, level)
+- `core/game`: the `Game` struct, state machine, input reading, `GameReset`, player bullet, enemy bullet, enemy, explosion and perk pools and font. Loads the high score at start and saves it
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`, `EntityPoolClear` frees all the slots
 - `gfx/atlas`: loads the atlas, makes the black behind the texts transparent, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/bitmap_font`: table with one rectangle for each character (A-Z, `.`, `!`, `:`, 0-9), draws and measures text and numbers
@@ -55,11 +56,12 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `ui/hud`: `HudDraw` draws score, wave, lives and energy bar
 - `ui/screens`: splash screen, `ScreensUpdateSplash` runs the timer and goes to the menu, `ScreensDrawSplash` draws the fading image. Menu: `ScreensWrapIndex`, `ScreensUpdateMenu` and `ScreensDrawMenu`. Game over: `ScreensDrawGameOver`
 - `world/level`: scrolling sea and islands
-- `world/player`: position, movement, sprite and shadow of the plane, fire cooldown, energy, lives, invulnerability and blinking
+- `world/player`: position, movement, sprite and shadow of the plane, fire cooldown, energy, lives, invulnerability, blinking and the special bullets timer
 - `world/bullet`: bullet data, fire, movement, release off screen and drawing
 - `world/enemy`: enemy data, types, behaviors, spawn, movement, shooting, release off screen and drawing
+- `world/perk`: perk data and types, drop chance, spawn, falling movement, release off screen, `PerkApply` and drawing
 - `world/explosion`: explosion data, small and big size, spawn, one-shot animation, release at the end and drawing
-- `systems/collision`: hitbox from a sprite, rectangle check, `CollisionUpdate`: player bullet and enemy, enemy bullet and player bullet, enemy and player, enemy bullet and player. Spawns the explosions
+- `systems/collision`: hitbox from a sprite, rectangle check, `CollisionUpdate`: player bullet and enemy, enemy bullet and player bullet, enemy and player, enemy bullet and player, perk and player. Spawns the explosions and the perks
 - `systems/spawner`: wave table, timer and enemy spawn, `finished` flag after the last wave
 - `systems/game_audio`: sound effect table, loads the sounds and the music, plays an effect by name, updates the music stream
 - `aiv/aiv_array`: dynamic array with push, remove, clear and sort functions
@@ -67,6 +69,11 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.26 - Perks
+- `Perk` spawn, update and draw using an `EntityPool`. Killed enemies drop one with a chance set in `config.h`
+- `PerkApply`: `PERK_LIFE` gives +1 life up to `PLAYER_MAX_LIVES`, `PERK_SPECIAL_BULLETS` starts a timer on the player and the plane shoots three bullets at once
+- Special bullets has a timer that expires after 8 seconds
 
 ### 0.25 - Get ready
 - `readyTimer` in `Game` counts down 2 seconds at the start

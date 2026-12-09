@@ -2,12 +2,14 @@
 #include "config.h"
 #include "core/entity_pool.h"
 #include "raylib/raylib.h"
+#include "raylib/raymath.h"
 #include "ui/hud.h"
 #include "ui/screens.h"
 #include "world/bullet.h"
 #include "systems/collision.h"
 #include "world/enemy.h"
 #include "world/explosion.h"
+#include "world/perk.h"
 #include <string.h>
 
 static const char* const HIGH_SCORE_FILE = "highscore.dat";
@@ -123,6 +125,17 @@ bool GameInit(Game* game)
         return false;
     }
 
+    game->perks = EntityPoolCreate(PERKS_CAPACITY, sizeof(Perk));
+    if (game->perks == nullptr)
+    {
+        EntityPoolDestroy(game->explosions);
+        EntityPoolDestroy(game->enemies);
+        EntityPoolDestroy(game->enemyBullets);
+        EntityPoolDestroy(game->playerBullets);
+        AtlasUnload(&game->atlas);
+        return false;
+    }
+
     const char* splashPath = TextFormat("%s%s", GetApplicationDirectory(), "assets/splash-screen.png");
     game->splashImage = LoadTexture(splashPath);
     if (!IsTextureValid(game->splashImage))
@@ -148,6 +161,7 @@ void GameDeinit(Game* game)
     {
         UnloadTexture(game->splashImage);
     }
+    EntityPoolDestroy(game->perks);
     EntityPoolDestroy(game->explosions);
     EntityPoolDestroy(game->enemies);
     EntityPoolDestroy(game->enemyBullets);
@@ -199,6 +213,7 @@ void GameReset(Game* game)
     EntityPoolClear(game->enemyBullets);
     EntityPoolClear(game->enemies);
     EntityPoolClear(game->explosions);
+    EntityPoolClear(game->perks);
     SpawnerInit(&game->spawner, SPAWNER_WAVES, SPAWNER_WAVE_COUNT);
     game->readyTimer = READY_DURATION;
     LevelInit(&game->level);
@@ -266,6 +281,25 @@ static PlayerInput ReadPlayerInput()
     return input;
 }
 
+static void FirePlayerBullets(Game* game)
+{
+    Vector2 muzzle = PlayerMuzzle(&game->player);
+    Vector2 up = { 0.0f, -PLAYER_BULLET_SPEED };
+
+    if (PlayerHasSpecial(&game->player))
+    {
+        for (int i = -1; i <= 1; i++)
+        {
+            BulletFire(game->playerBullets, muzzle, Vector2Rotate(up, i * BULLET_SPECIAL_ANGLE), BULLET_SPECIAL);
+        }
+        GameAudioPlaySfx(&game->audio, "shoot_special");
+    }
+    else if (BulletFire(game->playerBullets, muzzle, up, BULLET_NORMAL))
+    {
+        GameAudioPlaySfx(&game->audio, "shoot");
+    }
+}
+
 static void UpdatePlaying(Game* game, float deltaTime)
 {
     PlayerInput input = ReadPlayerInput();
@@ -273,11 +307,7 @@ static void UpdatePlaying(Game* game, float deltaTime)
     LevelUpdate(&game->level, deltaTime);
     if (PlayerUpdate(&game->player, &input, deltaTime))
     {
-        Vector2 vel = { 0.0f, -PLAYER_BULLET_SPEED };
-        if (BulletFire(game->playerBullets, PlayerMuzzle(&game->player), vel, BULLET_NORMAL))
-        {
-            GameAudioPlaySfx(&game->audio, "shoot");
-        }
+        FirePlayerBullets(game);
     }
     BulletsUpdate(game->playerBullets, deltaTime);
     if (game->readyTimer > 0.0f)
@@ -291,8 +321,9 @@ static void UpdatePlaying(Game* game, float deltaTime)
     EnemiesUpdate(game->enemies, game->enemyBullets, game->player.pos, &game->audio, deltaTime);
     BulletsUpdate(game->enemyBullets, deltaTime);
     ExplosionsUpdate(game->explosions, deltaTime);
+    PerksUpdate(game->perks, deltaTime);
     int energyBefore = game->player.energy;
-    game->score += CollisionUpdate(&game->player, game->playerBullets, game->enemyBullets, game->enemies, game->explosions, &game->audio);
+    game->score += CollisionUpdate(&game->player, game->playerBullets, game->enemyBullets, game->enemies, game->explosions, game->perks, &game->audio);
 
     if (game->player.lostLife)
     {
@@ -376,13 +407,14 @@ static void DrawPlaying(const Game* game)
 {
     LevelDraw(&game->level, &game->atlas);
     EnemiesDraw(game->enemies, &game->atlas);
+    PerksDraw(game->perks, &game->atlas);
     BulletsDraw(game->playerBullets, &game->atlas);
     BulletsDraw(game->enemyBullets, &game->atlas);
     PlayerDraw(&game->player, &game->atlas);
     ExplosionsDraw(game->explosions, &game->atlas);
     if (game->showHitboxes)
     {
-        CollisionDrawHitboxes(&game->player, game->playerBullets, game->enemyBullets, game->enemies);
+        CollisionDrawHitboxes(&game->player, game->playerBullets, game->enemyBullets, game->enemies, game->perks);
     }
     if (game->readyTimer > 0.0f)
     {

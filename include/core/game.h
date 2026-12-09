@@ -39,6 +39,7 @@ typedef struct Game
     EntityPool* enemyBullets;
     EntityPool* enemies;
     EntityPool* explosions;
+    EntityPool* perks;
     Spawner spawner;
     float readyTimer;
     int menuIndex;

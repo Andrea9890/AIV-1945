@@ -39,6 +39,15 @@ bool PlayerUpdate(Player* player, const PlayerInput* input, float deltaTime)
         }
     }
 
+    if (player->specialTimer > 0.0f)
+    {
+        player->specialTimer -= deltaTime;
+        if (player->specialTimer < 0.0f)
+        {
+            player->specialTimer = 0.0f;
+        }
+    }
+
     PlayerInput noInput = {};
     if (PlayerIsInvulnerable(player))
     {
@@ -81,6 +90,11 @@ void PlayerHit(Player* player, int amount)
 bool PlayerIsInvulnerable(const Player* player)
 {
     return player->invulnerableTimer > 0.0f;
+}
+
+bool PlayerHasSpecial(const Player* player)
+{
+    return player->specialTimer > 0.0f;
 }
 
 Vector2 PlayerMuzzle(const Player* player)
