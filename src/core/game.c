@@ -200,6 +200,7 @@ void GameReset(Game* game)
     EntityPoolClear(game->enemies);
     EntityPoolClear(game->explosions);
     SpawnerInit(&game->spawner, SPAWNER_WAVES, SPAWNER_WAVE_COUNT);
+    game->readyTimer = READY_DURATION;
     LevelInit(&game->level);
     PlayerInit(&game->player, &game->atlas);
 }
@@ -279,7 +280,14 @@ static void UpdatePlaying(Game* game, float deltaTime)
         }
     }
     BulletsUpdate(game->playerBullets, deltaTime);
-    SpawnerUpdate(&game->spawner, deltaTime, game->enemies);
+    if (game->readyTimer > 0.0f)
+    {
+        game->readyTimer -= deltaTime;
+    }
+    else
+    {
+        SpawnerUpdate(&game->spawner, deltaTime, game->enemies);
+    }
     EnemiesUpdate(game->enemies, game->enemyBullets, game->player.pos, &game->audio, deltaTime);
     BulletsUpdate(game->enemyBullets, deltaTime);
     ExplosionsUpdate(game->explosions, deltaTime);
@@ -376,7 +384,17 @@ static void DrawPlaying(const Game* game)
     {
         CollisionDrawHitboxes(&game->player, game->playerBullets, game->enemyBullets, game->enemies);
     }
-    DrawStateName(STATE_PLAYING);
+    if (game->readyTimer > 0.0f)
+    {
+        if ((int)(game->readyTimer * READY_BLINK_RATE) % 2 == 0)
+        {
+            AtlasDraw(&game->atlas, SPRITE_TEXT_GET_READY_YELLOW, (Vector2){ SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.5f }, WHITE);
+        }
+    }
+    else
+    {
+        DrawStateName(STATE_PLAYING);
+    }
     HudDraw(game);
 }
 

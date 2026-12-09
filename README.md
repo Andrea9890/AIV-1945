@@ -27,6 +27,7 @@ AIV Videogame Programming, 3rd year
 - Main menu: Play Game, Controls, Credits, Scoring and Quit with an arrow on the selected item, selection wraps around. Controls, Credits and Scoring are "sub-screens"
 - Game over screen: final score and high score, `Enter` goes back to the menu. The high score is saved in `highscore.dat` next to the exe
 - New game: `GameReset` empties every pool and restores player, level, spawner and score
+- Get ready: at the start of a game `GET READY!` blinks for 2 seconds. The player can move and the enemy spawner waits
 
 ## Controls
 
@@ -66,6 +67,10 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.25 - Get ready
+- `readyTimer` in `Game` counts down 2 seconds at the start
+- `GET READY!` sprite blinks while the timer runs
 
 ### 0.24 - Game over
 - Game over screen with the final score, the high score and the "press enter" text

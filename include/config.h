@@ -72,6 +72,10 @@ constexpr int AUDIO_MAX_SFX                 = 16;
 // Spawner
 constexpr float SPAWNER_SIDE_Y              = 60.0f;
 
+// Get ready
+constexpr float READY_DURATION              = 2.0f;
+constexpr float READY_BLINK_RATE            = 4.0f;
+
 // HUD
 constexpr float HUD_MARGIN                  = 10.0f;
 constexpr float HUD_LABEL_SPACING           = 8.0f;
