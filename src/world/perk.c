@@ -21,16 +21,11 @@ static void UpdateHitbox(Perk* perk)
 bool PerkSpawn(EntityPool* pool, PerkType type, Vector2 pos)
 {
     Perk* perk = EntityPoolGet(pool);
-    if (perk == nullptr)
-    {
-        TraceLog(LOG_WARNING, "PERK: pool full, spawn skipped");
-        return false;
-    }
+    if (perk == nullptr) return false;
 
     perk->pos = pos;
     perk->type = type;
     UpdateHitbox(perk);
-    TraceLog(LOG_INFO, "PERK: spawn %d at (%.0f, %.0f), active %d/%d", type, pos.x, pos.y, EntityPoolActiveCount(pool), EntityPoolCapacity(pool));
     return true;
 }
 
@@ -54,7 +49,6 @@ void PerksUpdate(EntityPool* pool, float deltaTime)
         if (perk->pos.y > SCREEN_HEIGHT + PERK_OFFSCREEN_MARGIN)
         {
             EntityPoolRelease(pool, perk);
-            TraceLog(LOG_INFO, "PERK: despawn, active %d/%d", EntityPoolActiveCount(pool), EntityPoolCapacity(pool));
         }
     }
 }

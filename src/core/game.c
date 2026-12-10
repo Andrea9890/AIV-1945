@@ -15,15 +15,6 @@
 
 static const char* const HIGH_SCORE_FILE = "highscore.dat";
 
-static const char* const STATE_NAMES[] = {
-    [STATE_SPLASH]      = "SPLASH",
-    [STATE_MENU]        = "MENU",
-    [STATE_PLAYING]     = "PLAYING",
-    [STATE_GAME_OVER]   = "GAME OVER",
-};
-
-static constexpr int STATE_NAME_FONT_SIZE   = 40;
-
 static void LoadWindowIcon()
 {
     const char* path = TextFormat("%s%s", GetApplicationDirectory(), "assets/icon.png");
@@ -49,11 +40,7 @@ static int LoadHighScore()
     const char* path = HighScorePath();
     int size = 0;
     unsigned char* data = LoadFileData(path, &size);
-    if (data == nullptr)
-    {
-        TraceLog(LOG_INFO, "GAME: no high score file '%s'", path);
-        return 0;
-    }
+    if (data == nullptr) return 0;
 
     int value = 0;
     if (size == (int)sizeof(int))
@@ -407,7 +394,6 @@ static void UpdatePlaying(Game* game, float deltaTime)
         game->player.lostLife = false;
         ExplosionSpawn(game->explosions, game->player.pos, EXPLOSION_BIG);
         GameAudioPlaySfx(&game->audio, "explosion_big");
-        TraceLog(LOG_INFO, "GAME: player lost a life, lives %d", game->player.lives);
     }
     else if (game->player.energy < energyBefore)
     {
@@ -424,8 +410,6 @@ static void UpdatePlaying(Game* game, float deltaTime)
     {
         game->showHitboxes = !game->showHitboxes;
     }
-
-    AdvanceOnEnter(game, STATE_GAME_OVER);
 }
 
 static void UpdateGameOver(Game* game)
@@ -462,13 +446,6 @@ void GameUpdate(Game* game, float deltaTime)
 #pragma endregion
 
 #pragma region Draw
-
-static void DrawStateName(GameState state)
-{
-    const char *name = STATE_NAMES[state];
-    int width = MeasureText(name, STATE_NAME_FONT_SIZE);
-    DrawText(name,(SCREEN_WIDTH - width) * 0.5f,(SCREEN_HEIGHT - STATE_NAME_FONT_SIZE) * 0.5f, STATE_NAME_FONT_SIZE, RAYWHITE);
-}
 
 static void DrawSplash(const Game* game)
 {

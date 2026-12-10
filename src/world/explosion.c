@@ -16,15 +16,10 @@ static const int EXPLOSION_FRAME_COUNTS[] =
 bool ExplosionSpawn(EntityPool* pool, Vector2 pos, ExplosionSize size)
 {
     Explosion* explosion = EntityPoolGet(pool);
-    if (explosion == nullptr)
-    {
-        TraceLog(LOG_WARNING, "EXPLOSION: pool full, spawn skipped");
-        return false;
-    }
+    if (explosion == nullptr) return false;
 
     explosion->pos = pos;
     explosion->anim = AnimationInit(EXPLOSION_FIRST_SPRITES[size], EXPLOSION_FRAME_COUNTS[size], EXPLOSION_FRAME_TIME, false);
-    TraceLog(LOG_INFO, "EXPLOSION: spawn at (%.0f, %.0f), active %d/%d", pos.x, pos.y, EntityPoolActiveCount(pool), EntityPoolCapacity(pool));
     return true;
 }
 

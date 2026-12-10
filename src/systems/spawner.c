@@ -51,7 +51,6 @@ void SpawnerRestart(Spawner* spawner)
     float multiplier = spawner->multiplier + SPAWNER_DIFFICULTY_STEP;
     SpawnerInit(spawner, spawner->waves, spawner->waveCount);
     spawner->multiplier = multiplier;
-    TraceLog(LOG_INFO, "SPAWNER: waves restart, multiplier %.2f", multiplier);
 }
 
 void SpawnerUpdate(Spawner* spawner, float deltaTime, EntityPool* enemies)
@@ -83,7 +82,6 @@ void SpawnerUpdate(Spawner* spawner, float deltaTime, EntityPool* enemies)
     if (spawner->waveIndex >= spawner->waveCount)
     {
         spawner->finished = true;
-        TraceLog(LOG_INFO, "SPAWNER: all waves done");
         return;
     }
 

@@ -106,11 +106,7 @@ static void UpdateStopAndGo(Enemy* enemy)
 bool EnemySpawn(EntityPool* pool, EnemyType type, EnemyBehavior behavior, Vector2 pos)
 {
     Enemy* enemy = EntityPoolGet(pool);
-    if (enemy == nullptr)
-    {
-        TraceLog(LOG_WARNING, "ENEMY: pool full, spawn skipped");
-        return false;
-    }
+    if (enemy == nullptr) return false;
 
     enemy->pos = pos;
     enemy->origin = pos;
@@ -141,7 +137,6 @@ bool EnemySpawn(EntityPool* pool, EnemyType type, EnemyBehavior behavior, Vector
     }
 
     UpdateHitbox(enemy);
-    TraceLog(LOG_INFO, "ENEMY: spawn at (%.0f, %.0f), active %d/%d", pos.x, pos.y, EntityPoolActiveCount(pool), EntityPoolCapacity(pool));
     return true;
 }
 
@@ -190,7 +185,6 @@ void EnemiesUpdate(EntityPool* pool, EntityPool* bullets, Vector2 target, const 
         if (IsOffScreen(enemy))
         {
             EntityPoolRelease(pool, enemy);
-            TraceLog(LOG_INFO, "ENEMY: despawn at (%.0f, %.0f), active %d/%d", enemy->pos.x, enemy->pos.y, EntityPoolActiveCount(pool), EntityPoolCapacity(pool));
         }
     }
 }

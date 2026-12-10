@@ -32,7 +32,6 @@ static void SetPhase(Boss* boss, BossPhase phase)
     boss->phase = phase;
     boss->shotsLeft = BURST_SHOTS[phase];
     boss->timer = BURST_PAUSES[phase];
-    TraceLog(LOG_INFO, "BOSS: phase %d, hp %d/%d", phase, boss->hp, boss->maxHp);
 }
 
 static void UpdateEnter(Boss* boss, float deltaTime)
@@ -130,7 +129,6 @@ Boss* BossCreate(int maxHp)
     boss->sprite = AnimationInit(SPRITE_BOSS_0, BOSS_FRAME_COUNT, BOSS_FRAME_TIME, true);
     UpdateHitbox(boss);
 
-    TraceLog(LOG_INFO, "BOSS: created with %d hp", maxHp);
     return boss;
 }
 
@@ -138,7 +136,6 @@ void BossDestroy(Boss* boss)
 {
     if (boss == nullptr) return;
 
-    TraceLog(LOG_INFO, "BOSS: destroyed");
     free(boss);
 }
 

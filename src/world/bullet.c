@@ -31,18 +31,13 @@ static bool IsOffScreen(const Bullet* bullet)
 bool BulletFire(EntityPool* pool, Vector2 pos, Vector2 vel, BulletType type)
 {
     Bullet* bullet = EntityPoolGet(pool);
-    if (bullet == nullptr)
-    {
-        TraceLog(LOG_WARNING, "BULLET: pool full, shot skipped");
-        return false;
-    }
+    if (bullet == nullptr) return false;
 
     bullet->pos = pos;
     bullet->vel = vel;
     bullet->type = type;
     bullet->timer = 0.0f;
     UpdateHitbox(bullet);
-    TraceLog(LOG_INFO, "BULLET: spawn at (%.0f, %.0f), active %d/%d", pos.x, pos.y, EntityPoolActiveCount(pool), EntityPoolCapacity(pool));
     return true;
 }
 
@@ -60,7 +55,6 @@ void BulletsUpdate(EntityPool* pool, float deltaTime)
         if (IsOffScreen(bullet))
         {
             EntityPoolRelease(pool, bullet);
-            TraceLog(LOG_INFO, "BULLET: despawn at (%.0f, %.0f), active %d/%d", bullet->pos.x, bullet->pos.y, EntityPoolActiveCount(pool), EntityPoolCapacity(pool));
         }
     }
 }
