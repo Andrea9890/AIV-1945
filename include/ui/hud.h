@@ -3,6 +3,6 @@
 #include "core/game.h"
 
 /**
- * @brief Draws score, wave, lives and energy bar on top of the game
+ * @brief Draws score, wave, boss hp bar, lives and energy bar
  */
 void HudDraw(const Game* game);

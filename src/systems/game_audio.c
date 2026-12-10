@@ -103,6 +103,16 @@ void GameAudioPlayMusic(const GameAudio* audio)
     if (!audio->hasMusic) return;
 
     StopMusicStream(audio->music);
+    SetMusicPitch(audio->music, 1.0f);
+    PlayMusicStream(audio->music);
+}
+
+void GameAudioPlayBossMusic(const GameAudio* audio)
+{
+    if (!audio->hasMusic) return;
+
+    StopMusicStream(audio->music);
+    SetMusicPitch(audio->music, BOSS_MUSIC_PITCH);
     PlayMusicStream(audio->music);
 }
 

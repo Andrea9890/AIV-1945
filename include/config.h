@@ -76,6 +76,35 @@ constexpr float PERK_HITBOX_HEIGHT          = 14.0f;
 constexpr float PERK_OFFSCREEN_MARGIN       = 16.0f;
 constexpr float PERK_SPECIAL_DURATION       = 8.0f;
 
+// Boss
+constexpr int BOSS_MAX_HP                   = 120;
+constexpr float BOSS_FRAME_TIME             = 0.05f;
+constexpr int BOSS_FRAME_COUNT              = 3;
+constexpr float BOSS_START_Y                = -60.0f;
+constexpr float BOSS_STOP_Y                 = 110.0f;
+constexpr float BOSS_ENTER_SPEED            = 60.0f;
+constexpr float BOSS_SPEED                  = 70.0f;
+constexpr float BOSS_FAST_SPEED             = 120.0f;
+constexpr float BOSS_SIDE_MARGIN            = 60.0f;
+constexpr int BOSS_PHASE_2_PERCENT          = 50;
+constexpr float BOSS_BULLET_SPEED           = 200.0f;
+constexpr float BOSS_SHOT_DELAY             = 0.15f;
+constexpr float BOSS_ENGINE_OFFSET_X        = 22.0f;
+constexpr float BOSS_MUZZLE_OFFSET_Y        = 36.0f;
+constexpr int BOSS_SPREAD_BULLETS           = 5;
+constexpr float BOSS_SPREAD_ANGLE           = 0.3f;
+constexpr float BOSS_HITBOX_WIDTH           = 76.0f;
+constexpr float BOSS_HITBOX_HEIGHT          = 56.0f;
+constexpr float BOSS_SHADOW_OFFSET_X        = 16.0f;
+constexpr float BOSS_SHADOW_OFFSET_Y        = 22.0f;
+constexpr unsigned char BOSS_SHADOW_ALPHA   = 90;
+constexpr int BOSS_BULLET_DAMAGE            = 1;
+constexpr int SCORE_BOSS                    = 5000;
+constexpr int BOSS_DEATH_EXPLOSIONS         = 8;
+constexpr float BOSS_DEATH_EXPLOSION_DELAY  = 0.2f;
+constexpr int BOSS_DEATH_SPREAD             = 36;
+constexpr float BOSS_MUSIC_PITCH            = 1.2f;
+
 // Audio
 constexpr float MUSIC_VOLUME                = 0.3f;
 constexpr float SFX_VOLUME                  = 0.8f;
@@ -83,6 +112,7 @@ constexpr int AUDIO_MAX_SFX                 = 16;
 
 // Spawner
 constexpr float SPAWNER_SIDE_Y              = 60.0f;
+constexpr float SPAWNER_DIFFICULTY_STEP     = 0.25f;
 
 // Get ready
 constexpr float READY_DURATION              = 2.0f;
@@ -96,6 +126,10 @@ constexpr float HUD_LIFE_ICON_SCALE         = 0.5f;
 constexpr float HUD_LIFE_ICON_SPACING       = 4.0f;
 constexpr int HUD_ENERGY_BORDER             = 2;
 constexpr float HUD_ENERGY_LOW_PERCENT      = 0.3f;
+constexpr float HUD_BOSS_BAR_Y              = 12.0f;
+constexpr int HUD_BOSS_BAR_WIDTH            = 180;
+constexpr int HUD_BOSS_BAR_HEIGHT           = 10;
+constexpr int HUD_BOSS_BAR_BORDER           = 1;
 
 // Screens
 constexpr float SPLASH_DURATION             = 8.0f;

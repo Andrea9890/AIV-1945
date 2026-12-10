@@ -5,6 +5,7 @@
 #include "raylib/raymath.h"
 #include "ui/hud.h"
 #include "ui/screens.h"
+#include "world/boss.h"
 #include "world/bullet.h"
 #include "systems/collision.h"
 #include "world/enemy.h"
@@ -76,6 +77,12 @@ static void SaveHighScore(int highScore)
     {
         TraceLog(LOG_WARNING, "GAME: could not save high score to '%s'", path);
     }
+}
+
+static void RemoveBoss(Game* game)
+{
+    BossDestroy(game->boss);
+    game->boss = nullptr;
 }
 
 bool GameInit(Game* game)
@@ -156,6 +163,7 @@ void GameDeinit(Game* game)
 {
     if (game == nullptr) return;
 
+    RemoveBoss(game);
     GameAudioUnload(&game->audio);
     if (IsTextureValid(game->splashImage))
     {
@@ -209,6 +217,9 @@ void GameChangeState(Game* game, GameState next)
 void GameReset(Game* game)
 {
     game->score = 0;
+    RemoveBoss(game);
+    game->bossExplosionsLeft = 0;
+    game->bossExplosionTimer = 0.0f;
     EntityPoolClear(game->playerBullets);
     EntityPoolClear(game->enemyBullets);
     EntityPoolClear(game->enemies);
@@ -300,6 +311,67 @@ static void FirePlayerBullets(Game* game)
     }
 }
 
+static void SpawnBoss(Game* game)
+{
+    game->boss = BossCreate((int)(BOSS_MAX_HP * game->spawner.multiplier));
+    if (game->boss == nullptr)
+    {
+        TraceLog(LOG_WARNING, "GAME: no boss this round, waves start again");
+        SpawnerRestart(&game->spawner);
+        return;
+    }
+
+    GameAudioPlayBossMusic(&game->audio);
+}
+
+static void KillBoss(Game* game)
+{
+    game->score += SCORE_BOSS;
+
+    game->bossDeathPos = game->boss->pos;
+    game->bossExplosionsLeft = BOSS_DEATH_EXPLOSIONS;
+    game->bossExplosionTimer = 0.0f;
+
+    RemoveBoss(game);
+}
+
+static void UpdateBossDeath(Game* game, float deltaTime)
+{
+    if (game->bossExplosionsLeft <= 0) return;
+
+    game->bossExplosionTimer -= deltaTime;
+    if (game->bossExplosionTimer > 0.0f) return;
+
+    game->bossExplosionTimer = BOSS_DEATH_EXPLOSION_DELAY;
+    game->bossExplosionsLeft--;
+
+    Vector2 offset =
+    {
+        (float)GetRandomValue(-BOSS_DEATH_SPREAD, BOSS_DEATH_SPREAD),
+        (float)GetRandomValue(-BOSS_DEATH_SPREAD, BOSS_DEATH_SPREAD),
+    };
+    ExplosionSpawn(game->explosions, Vector2Add(game->bossDeathPos, offset), EXPLOSION_BIG);
+    GameAudioPlaySfx(&game->audio, "explosion_big");
+
+    if (game->bossExplosionsLeft == 0)
+    {
+        SpawnerRestart(&game->spawner);
+        GameAudioPlayMusic(&game->audio);
+        game->readyTimer = READY_DURATION;
+    }
+}
+
+static void UpdateBoss(Game* game, float deltaTime)
+{
+    if (game->boss == nullptr && game->spawner.finished && game->bossExplosionsLeft == 0)
+    {
+        SpawnBoss(game);
+    }
+
+    BossUpdate(game->boss, game->enemyBullets, &game->audio, deltaTime);
+    UpdateBossDeath(game, deltaTime);
+}
+
 static void UpdatePlaying(Game* game, float deltaTime)
 {
     PlayerInput input = ReadPlayerInput();
@@ -318,12 +390,17 @@ static void UpdatePlaying(Game* game, float deltaTime)
     {
         SpawnerUpdate(&game->spawner, deltaTime, game->enemies);
     }
+    UpdateBoss(game, deltaTime);
     EnemiesUpdate(game->enemies, game->enemyBullets, game->player.pos, &game->audio, deltaTime);
     BulletsUpdate(game->enemyBullets, deltaTime);
     ExplosionsUpdate(game->explosions, deltaTime);
     PerksUpdate(game->perks, deltaTime);
     int energyBefore = game->player.energy;
     game->score += CollisionUpdate(&game->player, game->playerBullets, game->enemyBullets, game->enemies, game->explosions, game->perks, &game->audio);
+    if (CollisionUpdateBoss(game->boss, &game->player, game->playerBullets, game->explosions, &game->audio))
+    {
+        KillBoss(game);
+    }
 
     if (game->player.lostLife)
     {
@@ -407,6 +484,7 @@ static void DrawPlaying(const Game* game)
 {
     LevelDraw(&game->level, &game->atlas);
     EnemiesDraw(game->enemies, &game->atlas);
+    BossDraw(game->boss, &game->atlas);
     PerksDraw(game->perks, &game->atlas);
     BulletsDraw(game->playerBullets, &game->atlas);
     BulletsDraw(game->enemyBullets, &game->atlas);
@@ -414,7 +492,7 @@ static void DrawPlaying(const Game* game)
     ExplosionsDraw(game->explosions, &game->atlas);
     if (game->showHitboxes)
     {
-        CollisionDrawHitboxes(&game->player, game->playerBullets, game->enemyBullets, game->enemies, game->perks);
+        CollisionDrawHitboxes(&game->player, game->playerBullets, game->enemyBullets, game->enemies, game->perks, game->boss);
     }
     if (game->readyTimer > 0.0f)
     {
@@ -423,10 +501,7 @@ static void DrawPlaying(const Game* game)
             AtlasDraw(&game->atlas, SPRITE_TEXT_GET_READY_YELLOW, (Vector2){ SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.5f }, WHITE);
         }
     }
-    else
-    {
-        DrawStateName(STATE_PLAYING);
-    }
+
     HudDraw(game);
 }
 

@@ -21,6 +21,7 @@ typedef struct Spawner
     int waveIndex;
     int spawnedInWave;
     float nextSpawn;
+    float multiplier;
     bool finished;
 } Spawner;
 
@@ -33,6 +34,11 @@ extern const int SPAWNER_WAVE_COUNT;
  * @param waveCount Number of waves in the table
  */
 void SpawnerInit(Spawner* spawner, const WaveDef* waves, int waveCount);
+
+/**
+ * @brief Restarts the waves again from the first one
+ */
+void SpawnerRestart(Spawner* spawner);
 
 /**
  * @brief Updates the timer and spawns the enemies of the current wave

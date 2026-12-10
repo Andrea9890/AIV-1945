@@ -5,6 +5,7 @@
 #include "gfx/bitmap_font.h"
 #include "systems/game_audio.h"
 #include "systems/spawner.h"
+#include "world/boss.h"
 #include "world/level.h"
 #include "world/player.h"
 
@@ -40,7 +41,11 @@ typedef struct Game
     EntityPool* enemies;
     EntityPool* explosions;
     EntityPool* perks;
+    Boss* boss;
     Spawner spawner;
+    Vector2 bossDeathPos;
+    int bossExplosionsLeft;
+    float bossExplosionTimer;
     float readyTimer;
     int menuIndex;
     float splashTimer;

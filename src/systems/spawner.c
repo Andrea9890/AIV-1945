@@ -31,6 +31,7 @@ void SpawnerInit(Spawner* spawner, const WaveDef* waves, int waveCount)
     spawner->waveIndex = 0;
     spawner->spawnedInWave = 0;
     spawner->nextSpawn = 0.0f;
+    spawner->multiplier = 1.0f;
     spawner->finished = false;
 
     if (waves == nullptr || waveCount <= 0)
@@ -43,11 +44,21 @@ void SpawnerInit(Spawner* spawner, const WaveDef* waves, int waveCount)
     spawner->nextSpawn = waves[0].startTime;
 }
 
+void SpawnerRestart(Spawner* spawner)
+{
+    if (spawner == nullptr) return;
+
+    float multiplier = spawner->multiplier + SPAWNER_DIFFICULTY_STEP;
+    SpawnerInit(spawner, spawner->waves, spawner->waveCount);
+    spawner->multiplier = multiplier;
+    TraceLog(LOG_INFO, "SPAWNER: waves restart, multiplier %.2f", multiplier);
+}
+
 void SpawnerUpdate(Spawner* spawner, float deltaTime, EntityPool* enemies)
 {
     if (spawner == nullptr || spawner->finished) return;
 
-    spawner->time += deltaTime;
+    spawner->time += deltaTime * spawner->multiplier;
 
     const WaveDef* wave = &spawner->waves[spawner->waveIndex];
 

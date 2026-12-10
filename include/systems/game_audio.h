@@ -31,6 +31,11 @@ void GameAudioPlaySfx(const GameAudio* audio, const char* name);
 void GameAudioPlayMusic(const GameAudio* audio);
 
 /**
+ * @brief Starts the music from the beginning with a higher pitch
+ */
+void GameAudioPlayBossMusic(const GameAudio* audio);
+
+/**
  * @brief Stops the music
  */
 void GameAudioStopMusic(const GameAudio* audio);

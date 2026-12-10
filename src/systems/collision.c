@@ -145,6 +145,32 @@ static void PerksHitPlayer(Player* player, EntityPool* perks, const GameAudio* a
     }
 }
 
+static bool PlayerBulletsHitBoss(Boss* boss, EntityPool* playerBullets, EntityPool* explosions, const GameAudio* audio)
+{
+    for (int i = 0; i < EntityPoolCapacity(playerBullets); i++)
+    {
+        if (!EntityPoolIsActive(playerBullets, i)) continue;
+        Bullet* bullet = EntityPoolAt(playerBullets, i);
+
+        if (!CollisionCheck(bullet->hitbox, boss->hitbox)) continue;
+
+        ExplosionSpawn(explosions, bullet->pos, EXPLOSION_SMALL);
+        GameAudioPlaySfx(audio, "boss_hit");
+        EntityPoolRelease(playerBullets, bullet);
+
+        if (BossHit(boss, BOSS_BULLET_DAMAGE)) return true;
+    }
+    return false;
+}
+
+static void BossHitsPlayer(Boss* boss, Player* player)
+{
+    if (PlayerIsInvulnerable(player)) return;
+    if (!CollisionCheck(boss->hitbox, PlayerHitbox(player))) return;
+
+    PlayerHit(player, PLAYER_MAX_ENERGY);
+}
+
 Rectangle HitboxFromSprite(Vector2 center, Rectangle frameRect, float shrink)
 {
     float width = frameRect.width * shrink;
@@ -165,6 +191,18 @@ int CollisionUpdate(Player* player, EntityPool* playerBullets, EntityPool* enemy
     EnemyBulletsHitPlayer(player, enemyBullets);
     PerksHitPlayer(player, perks, audio);
     return score;
+}
+
+bool CollisionUpdateBoss(Boss* boss, Player* player, EntityPool* playerBullets, EntityPool* explosions, const GameAudio* audio)
+{
+    if (boss == nullptr) return false;
+
+    bool killed = PlayerBulletsHitBoss(boss, playerBullets, explosions, audio);
+    if (!killed)
+    {
+        BossHitsPlayer(boss, player);
+    }
+    return killed;
 }
 
 static void DrawBulletHitboxes(const EntityPool* pool, Color color)
@@ -200,11 +238,16 @@ static void DrawPerkHitboxes(const EntityPool* pool, Color color)
     }
 }
 
-void CollisionDrawHitboxes(const Player* player, const EntityPool* playerBullets, const EntityPool* enemyBullets, const EntityPool* enemies, const EntityPool* perks)
+void CollisionDrawHitboxes(const Player* player, const EntityPool* playerBullets, const EntityPool* enemyBullets, const EntityPool* enemies, const EntityPool* perks, const Boss* boss)
 {
     DrawBulletHitboxes(playerBullets, GREEN);
     DrawBulletHitboxes(enemyBullets, ORANGE);
     DrawEnemyHitboxes(enemies, RED);
     DrawPerkHitboxes(perks, YELLOW);
     DrawRectangleLinesEx(PlayerHitbox(player), 1.0f, SKYBLUE);
+
+    if (boss != nullptr)
+    {
+        DrawRectangleLinesEx(boss->hitbox, 1.0f, MAGENTA);
+    }
 }

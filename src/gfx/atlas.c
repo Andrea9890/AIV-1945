@@ -30,6 +30,10 @@ static const Rectangle SPRITE_FRAMES[] =
     [SPRITE_ENEMY_BIG_1]                = ATLAS_GRID(10, 12, 2, 2),
     [SPRITE_ENEMY_BIG_2]                = ATLAS_GRID(12, 12, 2, 2),
 
+    [SPRITE_BOSS_0]                     = ATLAS_GRID(18, 0, 3, 3),
+    [SPRITE_BOSS_1]                     = ATLAS_GRID(21, 0, 3, 3),
+    [SPRITE_BOSS_2]                     = ATLAS_GRID(24, 0, 3, 3),
+
     [SPRITE_PLAYER_BULLET]              = ATLAS_GRID(0, 5, 1, 1),
     [SPRITE_ENEMY_BULLET]               = ATLAS_GRID(1, 6, 1, 1),
 

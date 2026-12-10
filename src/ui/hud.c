@@ -56,10 +56,32 @@ static void DrawEnergyBar(const Game* game)
     DrawRectangle((int)topLeft.x + HUD_ENERGY_BORDER, (int)topLeft.y + HUD_ENERGY_BORDER, fillWidth, (int)frame.height - 2 * HUD_ENERGY_BORDER, color);
 }
 
+static void DrawBossBar(const Game* game)
+{
+    if (game->boss == nullptr) return;
+
+    const char* label = "BOSS";
+    Vector2 labelSize = BitmapFontMeasure(&game->font, label, 1.0f);
+    float totalWidth = labelSize.x + HUD_LABEL_SPACING + HUD_BOSS_BAR_WIDTH;
+    float labelX = (SCREEN_WIDTH - totalWidth) * 0.5f;
+    int barX = (int)(labelX + labelSize.x + HUD_LABEL_SPACING);
+    int barY = (int)HUD_BOSS_BAR_Y;
+
+    float percent = (float)game->boss->hp / game->boss->maxHp;
+    percent = Clamp(percent, 0.0f, 1.0f);
+    int fillWidth = (int)((HUD_BOSS_BAR_WIDTH - 2 * HUD_BOSS_BAR_BORDER) * percent);
+
+    BitmapFontDrawText(&game->font, label, (Vector2){ labelX, HUD_MARGIN }, 1.0f, RED);
+    DrawRectangle(barX, barY, HUD_BOSS_BAR_WIDTH, HUD_BOSS_BAR_HEIGHT, BLACK);
+    DrawRectangle(barX + HUD_BOSS_BAR_BORDER, barY + HUD_BOSS_BAR_BORDER, fillWidth, HUD_BOSS_BAR_HEIGHT - 2 * HUD_BOSS_BAR_BORDER, RED);
+    DrawRectangleLines(barX, barY, HUD_BOSS_BAR_WIDTH, HUD_BOSS_BAR_HEIGHT, WHITE);
+}
+
 void HudDraw(const Game* game)
 {
     DrawScore(game);
     DrawWave(game);
+    DrawBossBar(game);
     DrawLives(game);
     DrawEnergyBar(game);
 }
