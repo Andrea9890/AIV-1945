@@ -48,9 +48,11 @@ typedef struct Game
     float bossExplosionTimer;
     float readyTimer;
     int menuIndex;
+    int pauseIndex;
     float splashTimer;
     int score;
     int highScore;
+    bool paused;
     bool showHitboxes;
     bool quit;
 } Game;
@@ -86,6 +88,16 @@ void GameChangeState(Game* game, GameState next);
  * @brief Resets the game to the initial state
  */
 void GameReset(Game* game);
+
+/**
+ * @brief Pauses the game and its music
+ */
+void GamePause(Game* game);
+
+/**
+ * @brief Resumes a paused game and its music
+ */
+void GameResume(Game* game);
 
 /**
  * @brief Checks if the game should be quit

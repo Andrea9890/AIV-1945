@@ -146,6 +146,11 @@ constexpr float GAME_OVER_SCORE_Y           = 240.0f;
 constexpr float GAME_OVER_HIGH_SCORE_Y      = 280.0f;
 constexpr float GAME_OVER_ENTER_Y           = 400.0f;
 constexpr float GAME_OVER_TEXT_SCALE        = 2.0f;
+constexpr int PAUSE_ITEM_COUNT              = 2;
+constexpr float PAUSE_TITLE_Y               = 170.0f;
+constexpr float PAUSE_TITLE_SCALE           = 2.0f;
+constexpr float PAUSE_FIRST_Y               = 250.0f;
+constexpr float PAUSE_ITEM_SPACING          = 36.0f;
 
 // Level
 constexpr float LEVEL_SCROLL_SPEED          = 60.0f;

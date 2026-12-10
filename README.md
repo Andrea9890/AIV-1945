@@ -31,6 +31,7 @@ AIV Videogame Programming, 3rd year
 - Perks: a killed enemy can leave a `POW` that slowly falls down. The yellow one gives +1 life (up to 5), the red one makes the plane shoot three bullets in three directions at once for 8 seconds
 - Boss fight: after the last wave the boss comes from the top, stops and moves from side to side. Two phases by hp left: phase 1 straight bursts, phase 2 five bullets spread out and faster movement (under half hp). Ramming the boss costs a life
 - Boss death: chain of big explosions, +5000 points, then the waves start again faster and the next boss has more hp
+- Pause: Pressing `Esc` pauses the game and shows a menu with `CONTINUE` and `QUIT TO MENU`
 
 ## Controls
 
@@ -42,7 +43,7 @@ AIV Videogame Programming, 3rd year
 | Arrow keys or `WASD` | Move the plane (Playing only)|
 | `Space`| Shoot, hold to keep firing (Playing only)|
 | `F1`| Show or hide the hitboxes (Playing only)|
-| `Esc`| Back from Controls, Credits and Scoring |
+| `Esc`| Back from Controls, Credits and Scoring. Playing: open the pause menu, or continue if already paused |
 
 ## Code
 
@@ -50,13 +51,13 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 
 - `src/main.c`: opens the window and audio device, runs the Update/Draw loop, cleans up
 - `include/config.h`: game constants (window, player, bullets, enemies, collision, explosions, perks, boss, audio, HUD, screens, menu, level)
-- `core/game`: the `Game` struct, state machine, input reading, `GameReset`, player bullet, enemy bullet, enemy, explosion and perk pools and font. Loads the high score at start and saves it. Creates the boss when the waves are done
+- `core/game`: the `Game` struct, state machine, input reading, `GameReset`, `paused` flag with `GamePause`/`GameResume`, player bullet, enemy bullet, enemy, explosion and perk pools and font. Loads the high score at start and saves it. Creates the boss when the waves are done
 - `core/entity_pool`: slots of the same size with an active flag using on `AivArray`, `EntityPoolClear` frees all the slots
 - `gfx/atlas`: loads the atlas, makes the black behind the texts transparent, holds the sprite rectangles (`SpriteId`) and draws the sprites
 - `gfx/bitmap_font`: table with one rectangle for each character (A-Z, `.`, `!`, `:`, 0-9), draws and measures text and numbers
 - `gfx/animation`: frame sequence with frame time, looping and reset
 - `ui/hud`: `HudDraw` draws score, wave, boss hp bar, lives and energy bar
-- `ui/screens`: splash screen, `ScreensUpdateSplash` runs the timer and goes to the menu, `ScreensDrawSplash` draws the fading image. Menu: `ScreensWrapIndex`, `ScreensUpdateMenu` and `ScreensDrawMenu`. Game over: `ScreensDrawGameOver`
+- `ui/screens`: splash screen, `ScreensUpdateSplash` runs the timer and goes to the menu, `ScreensDrawSplash` draws the fading image. Menu: `ScreensWrapIndex`, `ScreensUpdateMenu` and `ScreensDrawMenu`. Pause menu: `ScreensUpdatePause` and `ScreensDrawPause`. Game over: `ScreensDrawGameOver`
 - `world/level`: scrolling sea and islands
 - `world/player`: position, movement, sprite and shadow of the plane, fire cooldown, energy, lives, invulnerability, blinking and the special bullets timer
 - `world/bullet`: bullet data, fire, movement, release off screen and drawing
@@ -66,12 +67,15 @@ Headers files are in `include/<area>/`, source files in `src/<area>/`.
 - `world/explosion`: explosion data, small and big size, spawn, one-shot animation, release at the end and drawing
 - `systems/collision`: hitbox from a sprite, rectangle check, `CollisionUpdate`: player bullet and enemy, enemy bullet and player bullet, enemy and player, enemy bullet and player, perk and player. Spawns the explosions and the perks. `CollisionUpdateBoss`: player bullet and boss, boss and player
 - `systems/spawner`: wave table, timer and enemy spawn, `finished` flag after the last wave, `SpawnerRestart` with a higher difficulty multiplier
-- `systems/game_audio`: sound effect table, loads the sounds and the music, plays an effect by name, updates the music stream, boss music with a higher pitch
+- `systems/game_audio`: sound effect table, loads the sounds and the music, plays an effect by name, updates the music stream, boss music with a higher pitch, pause and resume of the music
 - `aiv/aiv_array`: dynamic array with push, remove, clear and sort functions
 - `aiv/aiv_map`: hash map with a fixed number of buckets
 - `assets/`: project assets (GFX & SFX)
 
 ## Changelog
+
+### 0.28 - Pause menu
+- Pauses the game and shows a menu with `CONTINUE` and `QUIT TO MENU`
 
 ### 0.27 - Boss fight
 - `Boss` allocated with `BossCreate` when the last wave is done and freed with `BossDestroy` on death, `GameReset` and `GameDeinit`

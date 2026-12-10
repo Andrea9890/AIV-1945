@@ -35,6 +35,19 @@ void ScreensUpdateMenu(Game* game, int step, bool confirm, bool back);
 void ScreensDrawMenu(const Game* game);
 
 /**
+ * @brief Handles selection and confirm in the pause menu
+ * @param step -1 up, 1 down
+ * @param confirm True if enter was pressed this frame
+ * @param back True if escape was pressed this frame
+ */
+void ScreensUpdatePause(Game* game, int step, bool confirm, bool back);
+
+/**
+ * @brief Draws the pause menu
+ */
+void ScreensDrawPause(const Game* game);
+
+/**
  * @brief Draws the game over title with the final score and the high score
  */
 void ScreensDrawGameOver(const Game* game);

@@ -204,6 +204,7 @@ void GameChangeState(Game* game, GameState next)
 void GameReset(Game* game)
 {
     game->score = 0;
+    game->paused = false;
     RemoveBoss(game);
     game->bossExplosionsLeft = 0;
     game->bossExplosionTimer = 0.0f;
@@ -216,6 +217,19 @@ void GameReset(Game* game)
     game->readyTimer = READY_DURATION;
     LevelInit(&game->level);
     PlayerInit(&game->player, &game->atlas);
+}
+
+void GamePause(Game* game)
+{
+    game->paused = true;
+    game->pauseIndex = 0;
+    GameAudioPauseMusic(&game->audio);
+}
+
+void GameResume(Game* game)
+{
+    game->paused = false;
+    GameAudioResumeMusic(&game->audio);
 }
 
 bool GameShouldQuit(const Game *game)
@@ -359,8 +373,35 @@ static void UpdateBoss(Game* game, float deltaTime)
     UpdateBossDeath(game, deltaTime);
 }
 
+static void UpdatePaused(Game* game)
+{
+    int step = 0;
+    if (IsKeyPressed(KEY_UP))
+    {
+        step -= 1;
+    }
+    if (IsKeyPressed(KEY_DOWN))
+    {
+        step += 1;
+    }
+
+    ScreensUpdatePause(game, step, IsKeyPressed(KEY_ENTER), IsKeyPressed(KEY_ESCAPE));
+}
+
 static void UpdatePlaying(Game* game, float deltaTime)
 {
+    if (game->paused)
+    {
+        UpdatePaused(game);
+        return;
+    }
+
+    if (IsKeyPressed(KEY_ESCAPE))
+    {
+        GamePause(game);
+        return;
+    }
+
     PlayerInput input = ReadPlayerInput();
 
     LevelUpdate(&game->level, deltaTime);
@@ -459,6 +500,12 @@ static void DrawMenu(const Game* game)
 
 static void DrawPlaying(const Game* game)
 {
+    if (game->paused)
+    {
+        ScreensDrawPause(game);
+        return;
+    }
+
     LevelDraw(&game->level, &game->atlas);
     EnemiesDraw(game->enemies, &game->atlas);
     BossDraw(game->boss, &game->atlas);

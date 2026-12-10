@@ -41,6 +41,16 @@ void GameAudioPlayBossMusic(const GameAudio* audio);
 void GameAudioStopMusic(const GameAudio* audio);
 
 /**
+ * @brief Pauses the music
+ */
+void GameAudioPauseMusic(const GameAudio* audio);
+
+/**
+ * @brief Resumes the music from where it was paused
+ */
+void GameAudioResumeMusic(const GameAudio* audio);
+
+/**
  * @brief Updates the music stream
  */
 void GameAudioUpdate(const GameAudio* audio);

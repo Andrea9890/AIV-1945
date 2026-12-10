@@ -123,6 +123,20 @@ void GameAudioStopMusic(const GameAudio* audio)
     StopMusicStream(audio->music);
 }
 
+void GameAudioPauseMusic(const GameAudio* audio)
+{
+    if (!audio->hasMusic) return;
+
+    PauseMusicStream(audio->music);
+}
+
+void GameAudioResumeMusic(const GameAudio* audio)
+{
+    if (!audio->hasMusic) return;
+
+    ResumeMusicStream(audio->music);
+}
+
 void GameAudioUpdate(const GameAudio* audio)
 {
     if (!audio->hasMusic) return;

@@ -11,7 +11,19 @@ enum MenuItem
     ITEM_QUIT
 };
 
+enum PauseItem
+{
+    PAUSE_ITEM_CONTINUE,
+    PAUSE_ITEM_QUIT
+};
+
 static const char* const CONTROLS_TEXT = "CONTROLS";
+
+static const char* const PAUSE_LABELS[PAUSE_ITEM_COUNT] =
+{
+    [PAUSE_ITEM_CONTINUE] = "CONTINUE",
+    [PAUSE_ITEM_QUIT]     = "QUIT TO MENU",
+};
 
 static const SpriteId MENU_SPRITES[MENU_ITEM_COUNT] =
 {
@@ -89,10 +101,14 @@ static void DrawCentered(const Game* game, const char* text, float y, Color tint
     DrawCenteredScaled(game, text, y, MENU_TEXT_SCALE, tint);
 }
 
+static void DrawMenuArrow(const Game* game, Vector2 center, float width)
+{
+    Vector2 arrow = { center.x - width * 0.5f - MENU_ARROW_SPACING, center.y };
+    AtlasDraw(&game->atlas, SPRITE_TEXT_MENU_ARROW, arrow, WHITE);
+}
+
 static void DrawMainMenu(const Game* game)
 {
-    AtlasDraw(&game->atlas, SPRITE_TEXT_HIGH_SCORES_YELLOW, (Vector2){ SCREEN_WIDTH * 0.5f, 100.0f }, WHITE);
-
     for (int i = 0; i < MENU_ITEM_COUNT; i++)
     {
         SpriteId sprite = MENU_SPRITES[i];
@@ -113,8 +129,7 @@ static void DrawMainMenu(const Game* game)
 
         if (i == game->menuIndex)
         {
-            Vector2 arrow = { center.x - width * 0.5f - MENU_ARROW_SPACING, center.y };
-            AtlasDraw(&game->atlas, SPRITE_TEXT_MENU_ARROW, arrow, WHITE);
+            DrawMenuArrow(game, center, width);
         }
     }
 }
@@ -188,6 +203,52 @@ void ScreensDrawMenu(const Game* game)
     }
 
     DrawCentered(game, "ESC: BACK", 420.0f, GRAY);
+}
+
+void ScreensUpdatePause(Game* game, int step, bool confirm, bool back)
+{
+    if (back)
+    {
+        GameResume(game);
+        return;
+    }
+
+    if (step != 0)
+    {
+        game->pauseIndex = ScreensWrapIndex(game->pauseIndex, step, PAUSE_ITEM_COUNT);
+        GameAudioPlaySfx(&game->audio, "shoot");
+    }
+
+    if (!confirm) return;
+
+    GameAudioPlaySfx(&game->audio, "perk_special");
+
+    if (game->pauseIndex == PAUSE_ITEM_CONTINUE)
+    {
+        GameResume(game);
+    }
+    else
+    {
+        GameReset(game);
+        GameChangeState(game, STATE_MENU);
+    }
+}
+
+void ScreensDrawPause(const Game* game)
+{
+    DrawCenteredScaled(game, "PAUSED", PAUSE_TITLE_Y, PAUSE_TITLE_SCALE, YELLOW);
+
+    for (int i = 0; i < PAUSE_ITEM_COUNT; i++)
+    {
+        Vector2 size = BitmapFontMeasure(&game->font, PAUSE_LABELS[i], MENU_TEXT_SCALE);
+        Vector2 center = { SCREEN_WIDTH * 0.5f, PAUSE_FIRST_Y + i * PAUSE_ITEM_SPACING };
+        BitmapFontDrawText(&game->font, PAUSE_LABELS[i], (Vector2){ center.x - size.x * 0.5f, center.y - size.y * 0.5f }, MENU_TEXT_SCALE, WHITE);
+
+        if (i == game->pauseIndex)
+        {
+            DrawMenuArrow(game, center, size.x);
+        }
+    }
 }
 
 void ScreensDrawGameOver(const Game* game)
